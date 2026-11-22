@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vivah 2026</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2C4D75" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F8FB;
+      --surface: #FFFFFF;
+      --primary: #2C4D75;
+      --primary-light: #EBF1F8;
+      --accent: #B45309;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --scale: 1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html { font-size: calc(15px * var(--scale)); }
+    body { background: var(--bg); color: var(--text); max-width: 520px; margin: 0 auto; min-height: 100vh; padding-bottom: 84px; box-shadow: 0 0 30px rgba(0,0,0,0.05); }
+
+    .full-screen { position: fixed; inset: 0; background: var(--bg); z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; max-width: 520px; margin: 0 auto; }
+    .hidden { display: none !important; }
+    .brand-badge { width: 64px; height: 64px; border-radius: 18px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; margin-bottom: 14px; }
+
+    header { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.05rem; color: var(--text); }
+    .header-title { font-weight: 800; font-size: 1.05rem; color: var(--primary); }
+    .sync-pill { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--success-bg); color: var(--success); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .sync-pill.offline { background: var(--warn-bg); color: var(--warn); }
+    .avatar-btn { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--primary); overflow: hidden; cursor: pointer; background: var(--primary); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 90; }
+    .drawer { position: fixed; top: 0; bottom: 0; left: 0; width: 270px; background: var(--surface); z-index: 100; padding: 20px 16px; display: flex; flex-direction: column; justify-content: space-between; transform: translateX(-100%); transition: transform 0.25s ease; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-item { padding: 11px 12px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--text); margin-bottom: 4px; }
+    .drawer-item:hover { background: var(--primary-light); color: var(--primary); }
+    .profile-menu { position: fixed; top: 62px; right: 16px; width: 245px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.12); z-index: 100; padding: 14px; }
+
+    .container { padding: 14px 16px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 10px; }
+    .section-head h3 { font-size: 0.95rem; font-weight: 800; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 11px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .kpi-label { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 0.95rem; font-weight: 800; margin-top: 2px; }
+
+    .prog-track { height: 7px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); font-size: 0.78rem; font-weight: 600; white-space: nowrap; cursor: pointer; color: var(--muted); }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .badge { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .b-done { background: var(--success-bg); color: var(--success); }
+    .b-pending { background: var(--warn-bg); color: var(--warn); }
+
+    .btn { padding: 9px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 8px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; margin-bottom: 10px; background: var(--surface); color: var(--text); }
+    textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
+
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 0 10px; z-index: 50; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 4px; }
+    .nav-btn.active { color: var(--primary); font-weight: 800; }
+    .nav-btn span.ico { font-size: 1.2rem; }
+
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 150; display: flex; align-items: flex-end; justify-content: center; }
+    .modal-box { background: var(--surface); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px 16px 28px; max-height: 88vh; overflow-y: auto; }
+
+    .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding: 4px 0 12px; }
+    .msg { padding: 10px 13px; border-radius: 14px; font-size: 0.86rem; line-height: 1.45; max-width: 88%; }
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .msg.ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+
+    @media print { header, nav.bottom-nav { display: none !important; } body { max-width: 100%; background: #fff; } }
+  </style>
+</head>
+<body>
+
+<!-- 1. LOGIN SCREEN (Auto-loads GOOGLE_CLIENT_ID from Sheet Config tab!) -->
+<div id="loginScreen" class="full-screen">
+  <div class="brand-badge">वि</div>
+  <h2 id="loginAppTitle" style="font-size:1.45rem; font-weight:800; color:var(--primary); margin-bottom:6px;">Vivah 2026</h2>
+  <p style="color:var(--muted); font-size:0.86rem; max-width:310px; margin-bottom:22px;">
+    Chakshivramgiri, Jaunpur — Family Operations & Management Portal
+  </p>
+  <div id="googleBtnWrap"></div>
+  <p id="loginStatus" style="margin-top:14px; font-size:0.82rem; color:var(--muted);">Loading configuration...</p>
+</div>
+
+<!-- 2. PENDING APPROVAL -->
+<div id="pendingScreen" class="full-screen hidden">
+  <div style="font-size:2.8rem; margin-bottom:10px;">🔒</div>
+  <h3 style="font-weight:800; margin-bottom:6px;">Approval Pending</h3>
+  <p id="pendingText" style="color:var(--muted); font-size:0.86rem; max-width:310px; margin-bottom:18px;"></p>
+  <button class="btn btn-outline" onclick="logoutUser()">Switch Account</button>
+</div>
+
+<!-- 3. PIN LOCK -->
+<div id="pinScreen" class="full-screen hidden">
+  <div style="font-size:2.4rem; margin-bottom:10px;">🛡️</div>
+  <h3 style="font-weight:800; margin-bottom:6px;">Enter 4-Digit App PIN</h3>
+  <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="max-width:150px; text-align:center; font-size:1.4rem; letter-spacing:8px;" />
+  <button class="btn btn-primary" onclick="verifyPin()">Unlock</button>
+  <p id="pinError" style="color:#B91C1C; font-size:0.8rem; margin-top:8px;"></p>
+</div>
+
+<!-- MAIN APP -->
+<div id="appShell" class="hidden">
+  <header>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+      <div>
+        <div class="header-title" id="headerAppName">Vivah 2026</div>
+        <div id="syncBadge" class="sync-pill" onclick="syncOfflineQueue()">● Live Synced</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="icon-btn" onclick="refreshFromServer()">↻</button>
+      <div class="avatar-btn" id="avatarBtn" onclick="toggleProfileMenu()">R</div>
+    </div>
+  </header>
+
+  <div id="drawerOverlay" class="overlay hidden" onclick="closeAllMenus()"></div>
+  <aside id="leftDrawer" class="drawer">
+    <div>
+      <div style="padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:10px;">
+        <div style="font-weight:800; color:var(--primary);">Menu & Controls</div>
+        <div style="font-size:0.74rem; color:var(--muted);">Chakshivramgiri, Jaunpur</div>
+      </div>
+      <div class="drawer-item" id="navFinanceDrawer" onclick="openDrawerTab('finance')">💰 Money Ledger</div>
+      <div class="drawer-item" id="navLogsDrawer" onclick="openDrawerTab('logs')">📜 Activity History</div>
+      <div class="drawer-item" id="navUsersDrawer" onclick="openDrawerTab('users')">🔐 Users & Access</div>
+      <div class="drawer-item" onclick="printReport()">📄 Print Timestamp Report</div>
+      <div class="drawer-item" id="navBackupDrawer" onclick="backupNow()">☁️ Backup to Drive Now</div>
+    </div>
+    <div style="font-size:0.72rem; color:var(--muted);">Auto-Backup: Midnight Daily</div>
+  </aside>
+
+  <div id="profileMenu" class="profile-menu hidden">
+    <div style="font-weight:800; font-size:0.92rem;" id="profName">-</div>
+    <div style="font-size:0.74rem; color:var(--muted); margin-bottom:10px;" id="profRole">-</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-top:1px solid var(--border);">
+      <span style="font-size:0.82rem; font-weight:600;">Font Size</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="adjustScale(-0.08)">A-</button>
+        <button class="btn btn-outline btn-sm" onclick="adjustScale(0.08)">A+</button>
+      </div>
+    </div>
+    <div style="padding:8px 0; border-top:1px solid var(--border);">
+      <button class="btn btn-outline btn-sm" style="width:100%;" onclick="openPinSetup()">🛡️ Set 4-Digit PIN</button>
+    </div>
+    <div style="padding-top:8px; border-top:1px solid var(--border);">
+      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </div>
+
+  <main id="mainView" class="container"></main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>Home</span></button>
+    <button class="nav-btn" data-tab="projects" onclick="switchTab('projects')"><span class="ico">📁</span><span>Projects</span></button>
+    <button class="nav-btn" data-tab="invites" onclick="switchTab('invites')"><span class="ico">💌</span><span>Invitations</span></button>
+    <button class="nav-btn" data-tab="ai" onclick="switchTab('ai')"><span class="ico">✨</span><span>AI Helper</span></button>
+  </nav>
+</div>
+
+<div id="modal" class="modal hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box" id="modalContent"></div>
+</div>
+
+<script>
+  // =========================================================================
+  // ONLY ONE URL NEEDED HERE! (Everything else comes from Sheet 'Config' tab)
+  // =========================================================================
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec';
+
+  const CACHE_KEY = 'vivah_v2_cache';
+  const QUEUE_KEY = 'vivah_v2_queue';
+  const TOKEN_KEY = 'vivah_v2_token';
+
+  let STATE = {
+    idToken: localStorage.getItem(TOKEN_KEY) || '',
+    data: null,
+    tab: 'home',
+    projectId: null,
+    personFilter: 'ALL',
+    dirFilter: 'ALL',
+    scale: parseFloat(localStorage.getItem('vivah_scale') || '1'),
+    chat: []
+  };
+
+  document.documentElement.style.setProperty('--scale', STATE.scale);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  window.addEventListener('online', () => { updateSyncBadge(); syncOfflineQueue(); });
+  window.addEventListener('offline', () => updateSyncBadge());
+
+  window.onload = async () => {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached && STATE.idToken) {
+      STATE.data = JSON.parse(cached);
+      bootUI(false);
+    }
+    if (STATE.idToken) {
+      refreshFromServer(true);
+    } else {
+      initGoogleButton();
+    }
+  };
+
+  async function initGoogleButton() {
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getPublicConfig' }) });
+      const cfg = await res.json();
+      if (cfg.appName) document.getElementById('loginAppTitle').innerText = cfg.appName;
+      if (!cfg.googleClientId || cfg.googleClientId.startsWith('(')) {
+        document.getElementById('loginStatus').innerText = 'Paste GOOGLE_CLIENT_ID in the Config tab of your Google Sheet.';
+        return;
+      }
+      document.getElementById('loginStatus').innerText = 'Sign in with your approved family Gmail';
+      google.accounts.id.initialize({
+        client_id: cfg.googleClientId,
+        callback: (r) => {
+          STATE.idToken = r.credential;
+          localStorage.setItem(TOKEN_KEY, STATE.idToken);
+          document.getElementById('loginStatus').innerText = 'Verifying access...';
+          refreshFromServer(true);
+        }
+      });
+      google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), { theme: 'filled_blue', size: 'large', shape: 'pill' });
+    } catch (e) {
+      document.getElementById('loginStatus').innerText = 'Set APPS_SCRIPT_URL in index.html first.';
+    }
+  }
+
+  async function api(payload) {
+    payload.idToken = STATE.idToken;
+    const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    return await res.json();
+  }
+
+  async function refreshFromServer(checkPin = false) {
+    try {
+      const res = await api({ action: 'bootstrap' });
+      if (res.status === 'pending_approval') {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('pendingScreen').classList.remove('hidden');
+        document.getElementById('pendingText').innerText = res.message;
+        return;
+      }
+      if (res.status !== 'ok') {
+        localStorage.removeItem(TOKEN_KEY);
+        initGoogleButton();
+        return;
+      }
+      STATE.data = res.data;
+      localStorage.setItem(CACHE_KEY, JSON.stringify(STATE.data));
+      bootUI(checkPin);
+    } catch (e) {
+      updateSyncBadge();
+    }
+  }
+
+  function bootUI(checkPin) {
+    const u = STATE.data.user;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('pendingScreen').classList.add('hidden');
+
+    if (checkPin && u.PIN && u.PIN.length === 4 && !sessionStorage.getItem('pin_ok')) {
+      document.getElementById('pinScreen').classList.remove('hidden');
+      return;
+    }
+
+    document.getElementById('pinScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    document.getElementById('headerAppName').innerText = STATE.data.appName || 'Vivah 2026';
+
+    const av = document.getElementById('avatarBtn');
+    av.innerHTML = u.picture ? `<img src="${u.picture}"/>` : (u.Name || 'U')[0].toUpperCase();
+    document.getElementById('profName').innerText = u.Name;
+    document.getElementById('profRole').innerText = `${u.Role} • ${u.Email}`;
+
+    document.getElementById('navFinanceDrawer').style.display = u.Finance_Access ? 'flex' : 'none';
+    document.getElementById('navLogsDrawer').style.display = u.Role === 'Admin' ? 'flex' : 'none';
+    document.getElementById('navUsersDrawer').style.display = u.Role === 'Admin' ? 'flex' : 'none';
+    document.getElementById('navBackupDrawer').style.display = u.Role === 'Admin' ? 'flex' : 'none';
+
+    updateSyncBadge();
+    render();
+  }
+
+  function verifyPin() {
+    if (document.getElementById('pinInput').value.trim() === String(STATE.data.user.PIN)) {
+      sessionStorage.setItem('pin_ok', '1');
+      bootUI(false);
+    } else {
+      document.getElementById('pinError').innerText = 'Wrong PIN';
+    }
+  }
+
+  function logoutUser() {
+    localStorage.clear();
+    sessionStorage.clear();
+    location.reload();
+  }
+
+  function adjustScale(d) {
+    STATE.scale = Math.min(1.3, Math.max(0.85, +(STATE.scale + d).toFixed(2)));
+    localStorage.setItem('vivah_scale', STATE.scale);
+    document.documentElement.style.setProperty('--scale', STATE.scale);
+  }
+
+  function sendOrQueue(payload, optimistic) {
+    if (optimistic) optimistic();
+    localStorage.setItem(CACHE_KEY, JSON.stringify(STATE.data));
+    render();
+
+    if (!navigator.onLine) {
+      const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+      q.push(payload);
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+      updateSyncBadge();
+      return;
+    }
+    api(payload).then(r => { if (r.status === 'ok') refreshFromServer(false); else alert(r.message); });
+  }
+
+  async function syncOfflineQueue() {
+    const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+    if (!q.length || !navigator.onLine) return;
+    const r = await api({ action: 'batchSync', queue: q });
+    if (r.status === 'ok') { localStorage.removeItem(QUEUE_KEY); updateSyncBadge(); refreshFromServer(false); }
+  }
+
+  function updateSyncBadge() {
+    const b = document.getElementById('syncBadge');
+    const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+    if (!navigator.onLine) { b.className = 'sync-pill offline'; b.innerText = `● Offline (${q.length})`; }
+    else if (q.length) { b.className = 'sync-pill offline'; b.innerText = `↻ Sync (${q.length})`; }
+    else { b.className = 'sync-pill'; b.innerText = '● Live Synced'; }
+  }
+
+  function toggleDrawer(o) { document.getElementById('leftDrawer').classList.toggle('open', o); document.getElementById('drawerOverlay').classList.toggle('hidden', !o); }
+  function toggleProfileMenu() { const m = document.getElementById('profileMenu'); const h = m.classList.contains('hidden'); closeAllMenus(); if (h) { m.classList.remove('hidden'); document.getElementById('drawerOverlay').classList.remove('hidden'); } }
+  function closeAllMenus() { document.getElementById('leftDrawer').classList.remove('open'); document.getElementById('profileMenu').classList.add('hidden'); document.getElementById('drawerOverlay').classList.add('hidden'); }
+  function switchTab(t) { STATE.tab = t; STATE.projectId = null; document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t)); render(); }
+  function openDrawerTab(t) { closeAllMenus(); STATE.tab = t; STATE.projectId = null; render(); }
+  function inr(n) { return (n === null || n === undefined) ? '—' : '₹' + Number(n).toLocaleString('en-IN'); }
+
+  function render() {
+    const el = document.getElementById('mainView');
+    if (!STATE.data) return;
+    if (STATE.projectId) return renderProjectDetail(el, STATE.projectId);
+    if (STATE.tab === 'home') renderHome(el);
+    else if (STATE.tab === 'projects') renderProjects(el);
+    else if (STATE.tab === 'invites') renderInvites(el);
+    else if (STATE.tab === 'ai') renderAI(el);
+    else if (STATE.tab === 'finance') renderMoney(el);
+    else if (STATE.tab === 'logs') renderLogs(el);
+    else if (STATE.tab === 'users') renderUsers(el);
+  }
+
+  function renderHome(el) {
+    const d = STATE.data, u = d.user;
+    let html = '';
+    if (u.Finance_Access) {
+      const deal = d.projects.reduce((s, p) => s + Number(p.Deal || 0), 0);
+      const paid = d.projects.reduce((s, p) => s + Number(p.Paid || 0), 0);
+      html += `<div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">Total Deal</div><div class="kpi-val">${inr(deal)}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Paid</div><div class="kpi-val" style="color:var(--success)">${inr(paid)}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Balance</div><div class="kpi-val" style="color:var(--primary)">${inr(deal - paid)}</div></div>
+      </div>`;
+    }
+
+    html += `<div class="section-head"><h3>Tasks</h3>${u.Edit_Access ? `<button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Add Task</button>` : ''}</div>`;
+    if (u.Role === 'Admin') {
+      html += `<div class="pill-row">
+        <button class="pill ${STATE.personFilter==='ALL'?'active':''}" onclick="STATE.personFilter='ALL';render()">All</button>
+        ${d.users.map(x => `<button class="pill ${STATE.personFilter===x.Name?'active':''}" onclick="STATE.personFilter='${x.Name}';render()">${x.Name.split(' ')[0]}</button>`).join('')}
+      </div>`;
+    }
+
+    const list = STATE.personFilter === 'ALL' ? d.tasks : d.tasks.filter(t => t.Assigned_To === STATE.personFilter);
+    list.forEach(t => {
+      const done = t.Status === 'Done';
+      const who = t.External_Helper ? `${t.External_Helper} (Lead: ${t.Assigned_To})` : t.Assigned_To;
+      const wa = encodeURIComponent(`Vivah Task (${t.Project_ID}): *${t.Title}* | Due: ${t.Due_Date || 'ASAP'} | ${t.Notes || ''}`);
+      html += `<div class="card">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <div>
+            <div style="font-weight:700; ${done?'text-decoration:line-through;color:var(--muted)':''}">${t.Title}</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">${t.Project_ID} • 👤 ${who} ${t.Due_Date ? '• 📅 ' + String(t.Due_Date).slice(0,10) : ''}</div>
+            ${t.Notes ? `<div style="font-size:0.76rem; background:var(--bg); padding:5px 8px; border-radius:6px; margin-top:6px;">📝 ${t.Notes}</div>` : ''}
+          </div>
+          <span class="badge ${done?'b-done':'b-pending'}">${t.Status}</span>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:10px; border-top:1px solid var(--border); padding-top:8px;">
+          ${u.Edit_Access ? `<button class="btn btn-outline btn-sm" onclick="toggleTask('${t.Task_ID}')">${done?'↩ Reopen':'✓ Done'}</button>` : ''}
+          ${u.Edit_Access ? `<button class="btn btn-outline btn-sm" onclick="openEditTask('${t.Task_ID}')">✏️ Edit</button>` : ''}
+          <a href="https://wa.me/?text=${wa}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none; color:var(--success);">📲 WhatsApp</a>
+        </div>
+      </div>`;
+    });
+    el.innerHTML = html;
+  }
+
+  function renderProjects(el) {
+    const d = STATE.data, u = d.user;
+    let html = `<div class="section-head"><h3>Projects</h3>${u.Role==='Admin'?`<button class="btn btn-primary btn-sm" onclick="openNewProject()">+ New Project</button>`:''}</div>`;
+    d.projects.forEach(p => {
+      const parts = String(p.Progress || '0/0').split('/');
+      const pct = Number(parts[1]) > 0 ? Math.round((Number(parts[0]) / Number(parts[1])) * 100) : 0;
+      html += `<div class="card" style="cursor:pointer;" onclick="STATE.projectId='${p.Project_ID}';render()">
+        <div style="display:flex; justify-content:space-between;">
+          <span style="font-size:0.74rem; font-weight:700; color:var(--primary);">${p.Project_ID} • Due ${String(p.Deadline).slice(0,10)}</span>
+          <span class="badge b-pending">${p.Progress} Tasks</span>
+        </div>
+        <div style="font-weight:800; font-size:1.02rem; margin:4px 0;">${p.Project_Name}</div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+        ${u.Finance_Access ? `<div style="display:flex; justify-content:space-between; font-size:0.76rem; margin-top:6px;">
+          <span>Deal: <strong>${inr(p.Deal)}</strong></span>
+          <span style="color:var(--success)">Paid: <strong>${inr(p.Paid)}</strong></span>
+          <span style="color:var(--primary)">Due: <strong>${inr(p.Balance)}</strong></span>
+        </div>` : ''}
+      </div>`;
+    });
+    el.innerHTML = html;
+  }
+
+  function renderProjectDetail(el, pid) {
+    const d = STATE.data, u = d.user;
+    const p = d.projects.find(x => x.Project_ID === pid);
+    const pTasks = d.tasks.filter(t => t.Project_ID === pid);
+    const pMoney = (d.money || []).filter(m => m.Project_ID === pid);
+
+    let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <button class="btn btn-outline btn-sm" onclick="STATE.projectId=null;render()">← Back</button>
+      <strong>${p.Project_ID}</strong>
+    </div>
+    <div class="card">
+      <h2 style="font-size:1.1rem; font-weight:800;">${p.Project_Name}</h2>
+      <div style="font-size:0.78rem; color:var(--muted);">Deadline: ${String(p.Deadline).slice(0,10)}</div>
+      ${u.Finance_Access ? `<div class="kpi-grid" style="margin-top:10px; margin-bottom:0;">
+        <div class="kpi-box"><div class="kpi-label">Deal</div><div class="kpi-val">${inr(p.Deal)}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Paid</div><div class="kpi-val" style="color:var(--success)">${inr(p.Paid)}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Balance</div><div class="kpi-val" style="color:var(--primary)">${inr(p.Balance)}</div></div>
+      </div>` : ''}
+    </div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h4 style="font-size:0.88rem; font-weight:800;">📝 Project Rules, Lists & Notes</h4>
+        ${u.Edit_Access ? `<button class="btn btn-primary btn-sm" onclick="savePrjNotes('${p.Project_ID}')">Save</button>` : ''}
+      </div>
+      <textarea id="notesBox" ${u.Edit_Access?'':'readonly'}>${p.Notes || ''}</textarea>
+    </div>
+    <div class="section-head"><h3>Tasks (${pTasks.length})</h3>${u.Edit_Access?`<button class="btn btn-primary btn-sm" onclick="openTaskModal('${p.Project_ID}')">+ Add</button>`:''}</div>
+    ${pTasks.map(t => `<div class="card" style="padding:10px; display:flex; justify-content:space-between; align-items:center;">
+      <div><div style="font-weight:700; ${t.Status==='Done'?'text-decoration:line-through;color:var(--muted)':''}">${t.Title}</div><div style="font-size:0.72rem; color:var(--muted);">${t.Assigned_To}</div></div>
+      ${u.Edit_Access?`<button class="btn btn-outline btn-sm" onclick="toggleTask('${t.Task_ID}')">${t.Status==='Done'?'✓ Done':'Mark Done'}</button>`:`<span class="badge b-pending">${t.Status}</span>`}
+    </div>`).join('')}`;
+
+    if (u.Finance_Access) {
+      html += `<div class="section-head"><h3>Payments (${pMoney.length})</h3><button class="btn btn-primary btn-sm" onclick="openMoneyModal('${p.Project_ID}')">+ Record</button></div>
+      ${pMoney.map(m => `<div class="card" style="padding:10px;">
+        <div style="display:flex; justify-content:space-between; font-weight:700;"><span>${m.Vendor} (${m.Type})</span><span style="color:var(--success)">${inr(m.Amount)}</span></div>
+        <div style="font-size:0.74rem; color:var(--muted);">${String(m.Date).slice(0,10)} • ${m.Mode} • By ${m.Paid_By}</div>
+        ${m.Receipt_URL ? `<a href="${m.Receipt_URL}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:6px; text-decoration:none;">🧾 View Receipt</a>` : ''}
+      </div>`).join('')}`;
+    }
+    el.innerHTML = html;
+  }
+
+  function renderInvites(el) {
+    const d = STATE.data, u = d.user;
+    const done = d.invitations.filter(i => i.Status === 'Delivered').length;
+    const total = d.invitations.length;
+    let html = `<div class="card" style="background:var(--primary-light);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div><div style="font-size:0.74rem; font-weight:700; color:var(--primary);">INVITATIONS (PRJ-01)</div><div style="font-size:1.1rem; font-weight:800;">${done} / ${total} Delivered</div></div>
+        <button class="btn btn-outline btn-sm" onclick="STATE.projectId='PRJ-01';render()">Print & Budget →</button>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${total?Math.round((done/total)*100):0}%"></div></div>
+    </div>
+    <div class="section-head"><h3>Guest Checklist</h3>${u.Edit_Access?`<button class="btn btn-primary btn-sm" onclick="openInviteModal()">+ Add Guest</button>`:''}</div>
+    <div class="pill-row">${['ALL','Center','North','West','East','South','Outstation'].map(dir => `<button class="pill ${STATE.dirFilter===dir?'active':''}" onclick="STATE.dirFilter='${dir}';render()">${dir}</button>`).join('')}</div>`;
+
+    const list = STATE.dirFilter === 'ALL' ? d.invitations : d.invitations.filter(i => i.Direction === STATE.dirFilter);
+    list.forEach(i => {
+      const ok = i.Status === 'Delivered';
+      html += `<div class="card" style="padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:700;">${i.Guest_Name} <span style="font-size:0.74rem; color:var(--muted);">(${i.Cards})</span></div>
+          <div style="font-size:0.75rem; color:var(--muted);">📍 ${i.Area} • ${i.Direction}</div>
+          ${ok ? `<div style="font-size:0.72rem; color:var(--success);">✓ By ${i.Given_By} • ${String(i.Given_At).slice(0,16)}</div>` : ''}
+        </div>
+        ${u.Edit_Access ? `<button class="btn btn-sm ${ok?'btn-outline':'btn-primary'}" onclick="toggleInv('${i.Invite_ID}','${ok?'Pending':'Delivered'}')">${ok?'✓ Given':'Mark Given'}</button>` : `<span class="badge ${ok?'b-done':'b-pending'}">${i.Status}</span>`}
+      </div>`;
+    });
+    el.innerHTML = html;
+  }
+
+  function renderAI(el) {
+    const u = STATE.data.user;
+    if (u.AI_Limit <= 0 && u.Role !== 'Admin') { el.innerHTML = `<div class="card" style="text-align:center;">🔒 AI Assistant disabled for this role.</div>`; return; }
+    el.innerHTML = `<div class="card" style="padding:10px 14px; display:flex; justify-content:space-between;">
+      <strong>✨ Smart Wedding AI</strong><span class="badge b-pending">Limit: ${u.AI_Limit}/day</span>
+    </div>
+    <div class="chat-box">
+      <div class="msg ai">Namaste ${u.Name.split(' ')[0]}! Ask me about pending payments, tasks, or invitations.</div>
+      ${STATE.chat.map(m => `<div class="msg ${m.role}">${m.text.replace(/\n/g,'<br/>')}${m.edit?`<div style="margin-top:6px;"><button class="btn btn-primary btn-sm" onclick="jumpEdit('${m.edit.type}','${m.edit.id}')">✏️ Edit ${m.edit.id}</button></div>`:''}</div>`).join('')}
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="icon-btn" onclick="voiceAsk()">🎤</button>
+      <input id="aiQ" placeholder="Ask in Hindi or English..." style="margin:0;" onkeydown="if(event.key==='Enter') askAI()" />
+      <button class="btn btn-primary" onclick="askAI()">Send</button>
+    </div>`;
+  }
+
+  function renderMoney(el) {
+    const list = STATE.data.money || [];
+    el.innerHTML = `<div class="section-head"><h3>Money Ledger (${list.length})</h3><button class="btn btn-primary btn-sm" onclick="openMoneyModal('PRJ-01')">+ Add</button></div>
+    ${list.map(m => `<div class="card">
+      <div style="display:flex; justify-content:space-between; font-weight:800;"><span>${m.Vendor}</span><span style="color:var(--success)">${inr(m.Amount)}</span></div>
+      <div style="font-size:0.75rem; color:var(--muted);">${m.Project_ID} • ${m.Type} (${m.Mode}) • ${String(m.Date).slice(0,10)} • By ${m.Paid_By}</div>
+      ${m.Receipt_URL ? `<a href="${m.Receipt_URL}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:6px; text-decoration:none;">🧾 Receipt</a>` : ''}
+    </div>`).join('')}`;
+  }
+
+  function renderLogs(el) {
+    el.innerHTML = `<div class="section-head"><h3>Activity History</h3></div>` +
+      (STATE.data.logs || []).map(l => `<div class="card" style="padding:10px;"><div style="font-size:0.74rem; color:var(--muted);"><strong>${l.User}</strong> • ${String(l.Timestamp).slice(0,16)}</div><div style="font-size:0.84rem; margin-top:3px;">[${l.Category}] ${l.Details}</div></div>`).join('');
+  }
+
+  function renderUsers(el) {
+    el.innerHTML = `<div class="section-head"><h3>Users & Access Control</h3></div>` +
+      (STATE.data.users || []).map(u => `<div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div><strong>${u.Name}</strong><div style="font-size:0.74rem; color:var(--muted);">${u.Email}</div></div>
+          <select id="st_${u.Email}" style="width:auto; margin:0; padding:4px 8px;">
+            <option ${u.Status==='Approved'?'selected':''}>Approved</option>
+            <option ${u.Status==='Pending'?'selected':''}>Pending</option>
+            <option ${u.Status==='Blocked'?'selected':''}>Blocked</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:14px; margin:10px 0; font-size:0.82rem;">
+          <label><input type="checkbox" style="width:auto;margin:0;" id="fa_${u.Email}" ${u.Finance_Access?'checked':''}/> Finance Access</label>
+          <label><input type="checkbox" style="width:auto;margin:0;" id="ea_${u.Email}" ${u.Edit_Access?'checked':''}/> Edit Access</label>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveUser('${u.Email}')">Save Access</button>
+      </div>`).join('');
+  }
+
+  // Actions
+  function toggleTask(id) {
+    const t = STATE.data.tasks.find(x => x.Task_ID === id);
+    const st = t.Status === 'Done' ? 'Pending' : 'Done';
+    sendOrQueue({ action: 'saveTask', task: { Task_ID: id, Status: st } }, () => t.Status = st);
+  }
+  function savePrjNotes(pid) {
+    const notes = document.getElementById('notesBox').value;
+    const p = STATE.data.projects.find(x => x.Project_ID === pid);
+    sendOrQueue({ action: 'saveProjectNotes', projectId: pid, notes }, () => { p.Notes = notes; alert('Saved!'); });
+  }
+  function toggleInv(id, status) {
+    const i = STATE.data.invitations.find(x => x.Invite_ID === id);
+    sendOrQueue({ action: 'toggleInvite', inviteId: id, status }, () => { i.Status = status; i.Given_By = STATE.data.user.Name; });
+  }
+  function openTaskModal(pid = 'PRJ-01') {
+    showModal(`<h3 style="margin-bottom:10px;">New Task</h3>
+      <select id="tPrj">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
+      <input id="tTitle" placeholder="Task title" />
+      <select id="tWho">${STATE.data.users.map(u => `<option value="${u.Name}">${u.Name}</option>`).join('')}</select>
+      <input id="tExt" placeholder="External helper name (optional)" />
+      <input id="tDue" type="date" />
+      <textarea id="tNote" placeholder="Notes..."></textarea>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitTask()">Save Task</button>`);
+  }
+  function submitTask() {
+    const task = { Project_ID: document.getElementById('tPrj').value, Title: document.getElementById('tTitle').value.trim(), Assigned_To: document.getElementById('tWho').value, External_Helper: document.getElementById('tExt').value.trim(), Due_Date: document.getElementById('tDue').value, Notes: document.getElementById('tNote').value.trim() };
+    if (!task.Title) return;
+    closeModal();
+    sendOrQueue({ action: 'saveTask', task }, () => STATE.data.tasks.unshift({ ...task, Task_ID: 'NEW', Status: 'Pending' }));
+  }
+  function openEditTask(id) {
+    const t = STATE.data.tasks.find(x => x.Task_ID === id);
+    showModal(`<h3 style="margin-bottom:10px;">Edit ${id}</h3>
+      <input id="eT" value="${t.Title}" />
+      <select id="eS"><option ${t.Status==='Pending'?'selected':''}>Pending</option><option ${t.Status==='In Progress'?'selected':''}>In Progress</option><option ${t.Status==='Done'?'selected':''}>Done</option><option ${t.Status==='Cancelled'?'selected':''}>Cancelled</option></select>
+      <textarea id="eN">${t.Notes||''}</textarea>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitEditTask('${id}')">Update</button>`);
+  }
+  function submitEditTask(id) {
+    const t = STATE.data.tasks.find(x => x.Task_ID === id);
+    const task = { Task_ID: id, Title: document.getElementById('eT').value, Status: document.getElementById('eS').value, Notes: document.getElementById('eN').value };
+    closeModal();
+    sendOrQueue({ action: 'saveTask', task }, () => Object.assign(t, task));
+  }
+  function openMoneyModal(pid) {
+    showModal(`<h3 style="margin-bottom:10px;">Record Money Entry</h3>
+      <select id="mPrj">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
+      <select id="mType"><option value="Paid">Payment Given (Paid)</option><option value="Deal">Deal Finalized</option></select>
+      <input id="mVen" placeholder="Vendor Name" />
+      <input id="mAmt" type="number" placeholder="Amount (₹)" />
+      <select id="mMod"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select>
+      <label style="font-size:0.76rem; font-weight:700;">Receipt Photo (Auto-saves to Drive)</label>
+      <input id="mFile" type="file" accept="image/*,application/pdf" />
+      <button class="btn btn-primary" style="width:100%;" onclick="submitMoney()">Save Entry</button>`);
+  }
+  function submitMoney() {
+    const f = document.getElementById('mFile').files[0];
+    const entry = { Project_ID: document.getElementById('mPrj').value, Type: document.getElementById('mType').value, Vendor: document.getElementById('mVen').value.trim(), Amount: Number(document.getElementById('mAmt').value || 0), Mode: document.getElementById('mMod').value };
+    if (!entry.Vendor || !entry.Amount) return;
+    if (f) {
+      const r = new FileReader();
+      r.onload = e => { entry.receiptBase64 = e.target.result; entry.receiptMimeType = f.type; closeModal(); sendOrQueue({ action: 'saveMoney', entry }); };
+      r.readAsDataURL(f);
+    } else { closeModal(); sendOrQueue({ action: 'saveMoney', entry }); }
+  }
+  function openInviteModal() {
+    showModal(`<h3 style="margin-bottom:10px;">Add Guest</h3>
+      <input id="iN" placeholder="Guest Name" /><input id="iA" placeholder="Village / City" />
+      <select id="iD"><option>Center</option><option>North</option><option>West</option><option>East</option><option>South</option><option>Outstation</option></select>
+      <input id="iC" type="number" value="1" />
+      <button class="btn btn-primary" style="width:100%;" onclick="submitInv()">Add</button>`);
+  }
+  function submitInv() {
+    const invite = { Guest_Name: document.getElementById('iN').value.trim(), Area: document.getElementById('iA').value.trim(), Direction: document.getElementById('iD').value, Cards: Number(document.getElementById('iC').value || 1) };
+    if (!invite.Guest_Name) return;
+    closeModal();
+    sendOrQueue({ action: 'addInvite', invite }, () => STATE.data.invitations.push({ ...invite, Invite_ID: 'NEW', Status: 'Pending' }));
+  }
+  function openNewProject() {
+    showModal(`<h3 style="margin-bottom:10px;">New Project</h3>
+      <input id="pN" placeholder="Project Name" /><input id="pD" type="date" /><input id="pB" type="number" placeholder="Budget (₹)" /><input id="pDl" type="number" placeholder="Finalized Deal (₹)" />
+      <button class="btn btn-primary" style="width:100%;" onclick="submitPrj()">Create</button>`);
+  }
+  function submitPrj() {
+    const project = { Project_Name: document.getElementById('pN').value.trim(), Deadline: document.getElementById('pD').value, Budget: Number(document.getElementById('pB').value || 0), Deal: Number(document.getElementById('pDl').value || 0) };
+    if (!project.Project_Name) return;
+    closeModal();
+    sendOrQueue({ action: 'createProject', project });
+  }
+  function saveUser(email) {
+    const target = { Email: email, Status: document.getElementById('st_' + email).value, Finance_Access: document.getElementById('fa_' + email).checked, Edit_Access: document.getElementById('ea_' + email).checked };
+    sendOrQueue({ action: 'updateUser', target }, () => alert('Access updated!'));
+  }
+  function openPinSetup() {
+    closeAllMenus();
+    showModal(`<h3 style="margin-bottom:10px;">Set 4-Digit PIN</h3><input id="pBox" maxlength="4" inputmode="numeric" placeholder="4 digits" /><button class="btn btn-primary" style="width:100%;" onclick="savePin()">Save PIN</button>`);
+  }
+  function savePin() {
+    const pin = document.getElementById('pBox').value.trim();
+    closeModal();
+    sendOrQueue({ action: 'updatePin', pin }, () => { STATE.data.user.PIN = pin; alert('PIN saved!'); });
+  }
+  function voiceAsk() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert('Voice not supported');
+    const r = new SR(); r.lang = 'hi-IN'; r.onresult = e => { document.getElementById('aiQ').value = e.results[0][0].transcript; askAI(); }; r.start();
+  }
+  async function askAI() {
+    const inp = document.getElementById('aiQ'); const q = inp.value.trim(); if (!q) return; inp.value = '';
+    STATE.chat.push({ role: 'user', text: q }, { role: 'ai', text: 'Checking sheet...' }); render();
+    const res = await api({ action: 'askAI', question: q });
+    STATE.chat.pop();
+    if (res.status === 'ok') { STATE.data.user.AI_Limit = res.result.remaining; STATE.chat.push({ role: 'ai', text: res.result.answer, edit: res.result.editTarget }); }
+    else STATE.chat.push({ role: 'ai', text: '⚠️ ' + res.message });
+    render();
+  }
+  function jumpEdit(type, id) { if (type === 'task') openEditTask(id); else { STATE.projectId = id; render(); } }
+  function printReport() { closeAllMenus(); window.print(); }
+  async function backupNow() { closeAllMenus(); const r = await api({ action: 'backupNow' }); alert(r.status === 'ok' ? 'Backup saved: ' + r.result.name : r.message); }
+  function showModal(h) { document.getElementById('modalContent').innerHTML = h; document.getElementById('modal').classList.remove('hidden'); }
+  function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+</script>
+</body>
+</html>
