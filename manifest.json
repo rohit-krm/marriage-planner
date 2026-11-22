@@ -3,9 +3,13 @@
   "short_name": "Vivah 2026",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F6F8FB",
-  "theme_color": "#2C4D75",
+  "background_color": "#FAF7F4",
+  "theme_color": "#881337",
   "icons": [
-    { "src": "https://cdn-icons-png.flaticon.com/512/3656/3656845.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23881337'/%3E%3Cstop offset='100%25' stop-color='%23B45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='270' r='85' fill='none' stroke='%23FDE68A' stroke-width='26'/%3E%3Ccircle cx='312' cy='270' r='85' fill='none' stroke='%23FFFFFF' stroke-width='26'/%3E%3Cpath d='M256 95l16 42 42 16-42 16-16 42-16-42-42-16 42-16z' fill='%23FDE68A'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
   ]
 }
