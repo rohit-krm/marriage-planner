@@ -5,122 +5,125 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vivah 2026</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#7F1D1D" />
+  <meta name="theme-color" content="#881337" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23881337'/%3E%3Cstop offset='100%25' stop-color='%23B45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ccircle cx='25' cy='32' r='11' fill='none' stroke='%23FDE68A' stroke-width='3.5'/%3E%3Ccircle cx='39' cy='32' r='11' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M32 16l2 4 4 2-4 2-2 4-2-4-4-2 4-2z' fill='%23FDE68A'/%3E%3C/svg%3E" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #FAF7F4;
+      --bg: #F8F7F5;
       --surface: #FFFFFF;
-      --primary: #881337;       /* Royal Crimson / Maroon */
-      --primary-dark: #5F0D26;
+      --primary: #881337;
       --primary-light: #FFF1F2;
-      --gold: #B45309;          /* Warm Wedding Gold */
+      --gold: #B45309;
       --gold-soft: #FEF3C7;
       --gold-border: #FDE68A;
-      --text: #1C1917;
-      --muted: #78716C;
-      --border: #EAE4DC;
+      --text: #18181B;
+      --muted: #71717A;
+      --border: #E4E4E7;
       --success: #15803D;
       --success-bg: #DCFCE7;
       --warn: #B45309;
       --warn-bg: #FEF3C7;
-      --shadow-sm: 0 2px 8px rgba(136, 19, 55, 0.04);
-      --shadow-md: 0 10px 28px rgba(28, 25, 23, 0.08);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.08);
       --scale: 1;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-    html { font-size: calc(15px * var(--scale)); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    html { font-size: calc(14.5px * var(--scale)); }
     body {
-      background: linear-gradient(180deg, #F6EFEA 0%, #FAF7F4 100%);
+      background: var(--bg);
       color: var(--text);
       max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
-      padding-bottom: 88px;
-      box-shadow: 0 0 40px rgba(136, 19, 55, 0.08);
+      padding-bottom: 84px;
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.04);
       position: relative;
     }
 
-    .serif-title { font-family: 'Playfair Display', serif; letter-spacing: -0.01em; }
     .hidden { display: none !important; }
 
-    /* Full Screen Auth / Privacy-Safe Login */
+    /* Clean Login Screen */
     .full-screen {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at top, #FFF5F5 0%, #FAF7F4 65%, #F3E8DF 100%);
+      background: linear-gradient(180deg, #FDF8F6 0%, #F8F7F5 100%);
       z-index: 200;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px;
+      padding: 24px;
       text-align: center;
       max-width: 520px;
       margin: 0 auto;
     }
     .login-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--gold-border);
-      border-radius: 26px;
-      padding: 34px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 24px;
       width: 100%;
-      max-width: 370px;
-      box-shadow: 0 18px 45px rgba(136, 19, 55, 0.1);
+      max-width: 360px;
+      box-shadow: var(--shadow-md);
       display: flex;
       flex-direction: column;
       align-items: center;
     }
     .wedding-emblem {
-      width: 76px;
-      height: 76px;
-      border-radius: 24px;
-      background: linear-gradient(135deg, #881337 0%, #9F1239 55%, #B45309 100%);
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #881337 0%, #B45309 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 18px;
-      box-shadow: 0 12px 28px rgba(136, 19, 55, 0.28);
-      border: 2px solid #FDE68A;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(136, 19, 55, 0.22);
     }
 
-    /* Premium Header */
+    /* Clean Header */
     header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 11px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: var(--text);
-      transition: all 0.18s ease;
     }
-    .icon-btn:active { transform: scale(0.95); }
-    .header-title { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.18rem; color: var(--primary); }
+    .header-title { font-weight: 800; font-size: 1.08rem; color: var(--primary); letter-spacing: -0.02em; }
     .sync-pill {
       font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 9px;
+      font-weight: 600;
+      padding: 2px 8px;
       border-radius: 99px;
       background: var(--success-bg);
       color: var(--success);
@@ -132,131 +135,122 @@
     }
     .sync-pill.offline { background: var(--warn-bg); color: var(--warn); }
     .avatar-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 2px solid var(--gold);
       overflow: hidden;
       cursor: pointer;
-      background: linear-gradient(135deg, var(--primary), var(--gold));
+      background: var(--primary);
       color: #fff;
-      font-weight: 800;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.2);
     }
     .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Left Drawer with Active Selection Highlight */
-    .overlay { position: fixed; inset: 0; background: rgba(28, 25, 23, 0.45); z-index: 90; backdrop-filter: blur(2px); }
+    /* Left Drawer */
+    .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 90; }
     .drawer {
       position: fixed;
       top: 0;
       bottom: 0;
       left: 0;
-      width: 278px;
+      width: 270px;
       background: var(--surface);
       z-index: 100;
-      padding: 22px 16px;
+      padding: 20px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       transform: translateX(-100%);
-      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.22s ease;
       border-right: 1px solid var(--border);
     }
     .drawer.open { transform: translateX(0); }
     .drawer-header {
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
     .drawer-item {
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
-      gap: 11px;
-      font-weight: 600;
+      gap: 10px;
+      font-weight: 500;
       font-size: 0.9rem;
       cursor: pointer;
       color: var(--text);
-      margin-bottom: 6px;
-      border: 1px solid transparent;
-      transition: all 0.18s ease;
-    }
-    .drawer-item:hover { background: #FAF5F0; }
-    .drawer-item.selected {
-      background: linear-gradient(90deg, var(--primary-light) 0%, #FFFBEB 100%);
-      color: var(--primary);
-      font-weight: 800;
-      border-color: #FECDD3;
-      box-shadow: 0 3px 10px rgba(136, 19, 55, 0.08);
+      margin-bottom: 4px;
       position: relative;
+    }
+    .drawer-item:hover { background: #F4F4F5; }
+    .drawer-item.selected {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
     }
     .drawer-item.selected::before {
       content: '';
       position: absolute;
       left: 0;
-      top: 8px;
-      bottom: 8px;
-      width: 4px;
+      top: 7px;
+      bottom: 7px;
+      width: 3.5px;
       border-radius: 0 4px 4px 0;
       background: var(--primary);
     }
 
     .profile-menu {
       position: fixed;
-      top: 64px;
+      top: 60px;
       right: 16px;
-      width: 255px;
+      width: 245px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       box-shadow: var(--shadow-md);
       z-index: 100;
-      padding: 16px;
+      padding: 14px;
     }
 
-    /* Containers & Cards */
+    /* Cards & Layout */
     .container { padding: 14px 16px; }
     .section-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; }
-    .section-head h3 { font-size: 0.98rem; font-weight: 800; color: var(--text); }
+    .section-head h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
 
-    /* Premium KPI Cards */
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .kpi-box {
-      background: linear-gradient(180deg, #FFFFFF 0%, #FDFBF9 100%);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-top: 3px solid var(--gold);
-      border-radius: 14px;
-      padding: 11px 10px;
-      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
+      padding: 10px;
     }
-    .kpi-label { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
-    .kpi-val { font-size: 0.96rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi-label { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 0.96rem; font-weight: 800; margin-top: 3px; }
 
-    /* Progress Bar */
-    .prog-track { height: 7px; background: #EFEAE4; border-radius: 99px; overflow: hidden; margin: 9px 0; }
-    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); border-radius: 99px; transition: width 0.35s ease; }
+    .prog-track { height: 6px; background: #E4E4E7; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); border-radius: 99px; }
 
-    /* Pills & Badges */
-    .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
     .pill-row::-webkit-scrollbar { display: none; }
     .pill {
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 99px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -265,23 +259,21 @@
       white-space: nowrap;
       cursor: pointer;
       color: var(--muted);
-      transition: all 0.15s;
     }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 10px rgba(136, 19, 55, 0.2); }
-    .badge { font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .badge { font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
     .b-done { background: var(--success-bg); color: var(--success); }
     .b-pending { background: var(--gold-soft); color: var(--warn); }
 
-    /* Buttons & Inputs */
-    .btn { padding: 9px 15px; border-radius: 11px; border: none; font-weight: 700; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
-    .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, #9F1239 100%); color: #fff; box-shadow: 0 4px 12px rgba(136, 19, 55, 0.22); }
+    .btn { padding: 8px 14px; border-radius: 10px; border: none; font-weight: 600; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
     .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 5px 11px; font-size: 0.75rem; border-radius: 9px; }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 8px; }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 10px;
       font-size: 0.88rem;
       margin-bottom: 10px;
       background: var(--surface);
@@ -291,7 +283,7 @@
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
 
-    /* Bottom Navigation (4 Core Tabs) */
+    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -300,11 +292,11 @@
       max-width: 520px;
       margin: 0 auto;
       background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 7px 6px 11px;
+      padding: 6px 6px 10px;
       z-index: 50;
     }
     .nav-btn {
@@ -319,58 +311,50 @@
       font-weight: 600;
       cursor: pointer;
       padding: 5px 4px;
-      border-radius: 12px;
-      transition: all 0.15s;
+      border-radius: 10px;
     }
-    .nav-btn.active {
-      color: var(--primary);
-      background: var(--primary-light);
-      font-weight: 800;
-    }
-    .nav-btn span.ico { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); background: var(--primary-light); font-weight: 700; }
+    .nav-btn span.ico { font-size: 1.15rem; }
 
-    /* Modal */
-    .modal { position: fixed; inset: 0; background: rgba(28, 25, 23, 0.55); z-index: 150; display: flex; align-items: flex-end; justify-content: center; backdrop-filter: blur(2px); }
-    .modal-box { background: var(--surface); width: 100%; max-width: 520px; border-radius: 24px 24px 0 0; padding: 22px 18px 30px; max-height: 88vh; overflow-y: auto; border-top: 3px solid var(--gold); }
+    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 150; display: flex; align-items: flex-end; justify-content: center; }
+    .modal-box { background: var(--surface); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px 16px 28px; max-height: 88vh; overflow-y: auto; }
 
-    /* Chat UI */
     .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding: 4px 0 12px; }
-    .msg { padding: 11px 14px; border-radius: 16px; font-size: 0.86rem; line-height: 1.48; max-width: 88%; }
-    .msg.user { background: linear-gradient(135deg, var(--primary), #9F1239); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .msg.ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm); }
+    .msg { padding: 10px 13px; border-radius: 14px; font-size: 0.86rem; line-height: 1.45; max-width: 88%; }
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .msg.ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
 
     @media print { header, nav.bottom-nav { display: none !important; } body { max-width: 100%; background: #fff; } }
   </style>
 </head>
 <body>
 
-<!-- 1. PRIVACY-SAFE ROYAL WEDDING LOGIN SCREEN (No personal address shown) -->
+<!-- 1. CLEAN LOGIN SCREEN -->
 <div id="loginScreen" class="full-screen">
   <div class="login-card">
-    <div class="wedding-emblem" aria-label="Vivah 2026 Emblem">
-      <!-- Custom Interlocking Wedding Rings & Auspicious Sparkle SVG -->
-      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+    <div class="wedding-emblem">
+      <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
         <circle cx="24" cy="34" r="12" stroke="#FDE68A" stroke-width="3.5"/>
         <circle cx="40" cy="34" r="12" stroke="#FFFFFF" stroke-width="3.5"/>
         <path d="M32 11L34.2 16.8L40 19L34.2 21.2L32 27L29.8 21.2L24 19L29.8 16.8L32 11Z" fill="#FDE68A"/>
       </svg>
     </div>
-    <div style="font-size:0.7rem; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:4px;">Shubh Vivah Portal</div>
-    <h2 id="loginAppTitle" class="serif-title" style="font-size:1.75rem; font-weight:800; color:var(--primary); margin-bottom:8px;">Vivah 2026</h2>
-    <p style="color:var(--muted); font-size:0.86rem; line-height:1.5; max-width:280px; margin-bottom:24px;">
+    <div style="font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); margin-bottom:4px;">Shubh Vivah Portal</div>
+    <h2 id="loginAppTitle" style="font-size:1.55rem; font-weight:800; color:var(--primary); letter-spacing:-0.02em; margin-bottom:6px;">Vivah 2026</h2>
+    <p style="color:var(--muted); font-size:0.85rem; line-height:1.45; max-width:270px; margin-bottom:22px;">
       Private Family Wedding Planner, Invitations & Expense Manager
     </p>
-    <div id="googleBtnWrap"></div>
-    <p id="loginStatus" style="margin-top:16px; font-size:0.8rem; color:var(--muted);">Loading secure portal...</p>
+    <div id="googleBtnWrap" style="min-height:44px; display:flex; align-items:center; justify-content:center;"></div>
+    <p id="loginStatus" style="margin-top:14px; font-size:0.8rem; color:var(--muted);">Connecting to server...</p>
   </div>
 </div>
 
 <!-- 2. PENDING APPROVAL -->
 <div id="pendingScreen" class="full-screen hidden">
   <div class="login-card">
-    <div style="font-size:2.8rem; margin-bottom:10px;">🔒</div>
-    <h3 class="serif-title" style="font-size:1.35rem; color:var(--primary); margin-bottom:8px;">Approval Pending</h3>
-    <p id="pendingText" style="color:var(--muted); font-size:0.86rem; line-height:1.5; margin-bottom:20px;"></p>
+    <div style="font-size:2.6rem; margin-bottom:10px;">🔒</div>
+    <h3 style="font-size:1.25rem; font-weight:800; color:var(--primary); margin-bottom:8px;">Approval Pending</h3>
+    <p id="pendingText" style="color:var(--muted); font-size:0.85rem; line-height:1.45; margin-bottom:18px;"></p>
     <button class="btn btn-outline" onclick="logoutUser()">Switch Account</button>
   </div>
 </div>
@@ -378,11 +362,11 @@
 <!-- 3. PIN LOCK -->
 <div id="pinScreen" class="full-screen hidden">
   <div class="login-card">
-    <div style="font-size:2.5rem; margin-bottom:10px;">🛡️</div>
-    <h3 class="serif-title" style="font-size:1.3rem; color:var(--primary); margin-bottom:6px;">Enter 4-Digit App PIN</h3>
-    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:16px;">Protected Family Session</p>
-    <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="max-width:160px; text-align:center; font-size:1.4rem; letter-spacing:8px;" />
-    <button class="btn btn-primary" style="width:160px;" onclick="verifyPin()">Unlock</button>
+    <div style="font-size:2.4rem; margin-bottom:10px;">🛡️</div>
+    <h3 style="font-size:1.2rem; font-weight:800; color:var(--primary); margin-bottom:6px;">Enter 4-Digit App PIN</h3>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">Protected Family Session</p>
+    <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="max-width:150px; text-align:center; font-size:1.35rem; letter-spacing:8px;" />
+    <button class="btn btn-primary" style="width:150px;" onclick="verifyPin()">Unlock</button>
     <p id="pinError" style="color:#B91C1C; font-size:0.8rem; margin-top:10px;"></p>
   </div>
 </div>
@@ -407,10 +391,10 @@
   <aside id="leftDrawer" class="drawer">
     <div>
       <div class="drawer-header">
-        <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, var(--primary), var(--gold)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.1rem;">💍</div>
+        <div style="width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg, var(--primary), var(--gold)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1rem;">💍</div>
         <div>
-          <div style="font-weight:800; color:var(--primary); font-size:0.98rem;">Vivah 2026</div>
-          <div style="font-size:0.72rem; color:var(--muted);">Command & Controls</div>
+          <div style="font-weight:700; color:var(--primary); font-size:0.95rem;">Vivah 2026</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Navigation & Tools</div>
         </div>
       </div>
       <div class="drawer-item" data-drawer="home" onclick="switchTab('home');closeAllMenus()">🏠 Home & Tasks</div>
@@ -429,7 +413,7 @@
   </aside>
 
   <div id="profileMenu" class="profile-menu hidden">
-    <div style="font-weight:800; font-size:0.94rem;" id="profName">-</div>
+    <div style="font-weight:700; font-size:0.92rem;" id="profName">-</div>
     <div style="font-size:0.74rem; color:var(--muted); margin-bottom:10px;" id="profRole">-</div>
     <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-top:1px solid var(--border);">
       <span style="font-size:0.82rem; font-weight:600;">Text Size</span>
@@ -461,12 +445,11 @@
 </div>
 
 <script>
-  // Pre-configured with your deployed Google Apps Script Web App URL
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
 
-  const CACHE_KEY = 'vivah_v3_cache';
-  const QUEUE_KEY = 'vivah_v3_queue';
-  const TOKEN_KEY = 'vivah_v3_token';
+  const CACHE_KEY = 'vivah_v4_cache';
+  const QUEUE_KEY = 'vivah_v4_queue';
+  const TOKEN_KEY = 'vivah_v4_token';
 
   let STATE = {
     idToken: localStorage.getItem(TOKEN_KEY) || '',
@@ -497,34 +480,71 @@
     }
   };
 
+  // Helper: Wait until Google GSI library has finished loading asynchronously
+  function waitForGoogleGSI(timeoutMs = 6000) {
+    return new Promise((resolve) => {
+      if (window.google && window.google.accounts && window.google.accounts.id) return resolve(true);
+      const start = Date.now();
+      const timer = setInterval(() => {
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          clearInterval(timer);
+          resolve(true);
+        } else if (Date.now() - start > timeoutMs) {
+          clearInterval(timer);
+          resolve(false);
+        }
+      }, 150);
+    });
+  }
+
   async function initGoogleButton() {
+    const statusEl = document.getElementById('loginStatus');
     try {
-      const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'getPublicConfig' }) });
+      statusEl.innerText = 'Loading portal settings...';
+      // Use fast GET request (handles Apps Script 302 redirects cleanly without CORS preflight hang)
+      const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
       const cfg = await res.json();
+
       if (cfg.appName) document.getElementById('loginAppTitle').innerText = cfg.appName;
       if (!cfg.googleClientId || cfg.googleClientId.startsWith('(')) {
-        document.getElementById('loginStatus').innerText = 'Paste GOOGLE_CLIENT_ID in the Config tab of your Google Sheet.';
+        statusEl.innerText = 'Please add GOOGLE_CLIENT_ID in the Config tab of your Google Sheet.';
         return;
       }
-      document.getElementById('loginStatus').innerText = 'Sign in with your approved family Gmail';
+
+      const gsiReady = await waitForGoogleGSI();
+      if (!gsiReady) {
+        statusEl.innerText = 'Google Sign-In script blocked or slow. Please refresh page.';
+        return;
+      }
+
+      statusEl.innerText = 'Sign in with your approved family Gmail';
       google.accounts.id.initialize({
-        client_id: cfg.googleClientId,
+        client_id: cfg.googleClientId.trim(),
         callback: (r) => {
           STATE.idToken = r.credential;
           localStorage.setItem(TOKEN_KEY, STATE.idToken);
-          document.getElementById('loginStatus').innerText = 'Verifying access...';
+          statusEl.innerText = 'Verifying family access...';
           refreshFromServer(true);
         }
       });
-      google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), { theme: 'filled_blue', size: 'large', shape: 'pill' });
+      google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), {
+        theme: 'filled_blue',
+        size: 'large',
+        shape: 'pill',
+        width: 260
+      });
     } catch (e) {
-      document.getElementById('loginStatus').innerText = 'Unable to connect. Check internet connection.';
+      statusEl.innerHTML = 'Connection issue. <a href="#" onclick="initGoogleButton();return false;" style="color:var(--primary);font-weight:700;">Tap to Retry</a>';
     }
   }
 
   async function api(payload) {
     payload.idToken = STATE.idToken;
-    const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
     return await res.json();
   }
 
@@ -630,9 +650,7 @@
   }
 
   function highlightActiveNav() {
-    // Highlight active bottom tab
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === STATE.tab));
-    // Highlight active left drawer item
     document.querySelectorAll('.drawer-item[data-drawer]').forEach(item => {
       item.classList.toggle('selected', item.dataset.drawer === STATE.tab);
     });
@@ -687,7 +705,6 @@
 
     html += `<div class="section-head"><h3>Tasks</h3>${u.Edit_Access ? `<button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Add Task</button>` : ''}</div>`;
     if (u.Role === 'Admin') {
-      // Deduplicate user first names cleanly
       const uniqueNames = [...new Set(d.users.map(x => x.Name))];
       html += `<div class="pill-row">
         <button class="pill ${STATE.personFilter==='ALL'?'active':''}" onclick="STATE.personFilter='ALL';render()">All</button>
@@ -705,7 +722,7 @@
           <div>
             <div style="font-weight:700; ${done?'text-decoration:line-through;color:var(--muted)':''}">${t.Title}</div>
             <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">${t.Project_ID} • 👤 ${who} ${t.Due_Date ? '• 📅 ' + String(t.Due_Date).slice(0,10) : ''}</div>
-            ${t.Notes ? `<div style="font-size:0.76rem; background:#FAF5F0; border:1px solid #F1E8DF; padding:5px 9px; border-radius:8px; margin-top:6px;">📝 ${t.Notes}</div>` : ''}
+            ${t.Notes ? `<div style="font-size:0.76rem; background:#F4F4F5; padding:5px 9px; border-radius:8px; margin-top:6px;">📝 ${t.Notes}</div>` : ''}
           </div>
           <span class="badge ${done?'b-done':'b-pending'}">${t.Status}</span>
         </div>
@@ -730,7 +747,7 @@
           <span style="font-size:0.74rem; font-weight:700; color:var(--primary);">${p.Project_ID} • Due ${String(p.Deadline).slice(0,10)}</span>
           <span class="badge b-pending">${p.Progress} Tasks</span>
         </div>
-        <div style="font-weight:800; font-size:1.04rem; margin:5px 0;">${p.Project_Name}</div>
+        <div style="font-weight:700; font-size:1.02rem; margin:5px 0;">${p.Project_Name}</div>
         <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
         ${u.Finance_Access ? `<div style="display:flex; justify-content:space-between; font-size:0.76rem; margin-top:6px;">
           <span>Deal: <strong>${inr(p.Deal)}</strong></span>
@@ -753,7 +770,7 @@
       <strong style="color:var(--primary);">${p.Project_ID}</strong>
     </div>
     <div class="card">
-      <h2 class="serif-title" style="font-size:1.2rem; font-weight:800;">${p.Project_Name}</h2>
+      <h2 style="font-size:1.12rem; font-weight:800;">${p.Project_Name}</h2>
       <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Deadline: ${String(p.Deadline).slice(0,10)}</div>
       ${u.Finance_Access ? `<div class="kpi-grid" style="margin-top:12px; margin-bottom:0;">
         <div class="kpi-box"><div class="kpi-label">Deal</div><div class="kpi-val">${inr(p.Deal)}</div></div>
@@ -763,14 +780,14 @@
     </div>
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h4 style="font-size:0.88rem; font-weight:800;">📝 Project Rules, Lists & Notes</h4>
+        <h4 style="font-size:0.88rem; font-weight:700;">📝 Project Rules, Lists & Notes</h4>
         ${u.Edit_Access ? `<button class="btn btn-primary btn-sm" onclick="savePrjNotes('${p.Project_ID}')">Save</button>` : ''}
       </div>
       <textarea id="notesBox" ${u.Edit_Access?'':'readonly'}>${p.Notes || ''}</textarea>
     </div>
     <div class="section-head"><h3>Tasks (${pTasks.length})</h3>${u.Edit_Access?`<button class="btn btn-primary btn-sm" onclick="openTaskModal('${p.Project_ID}')">+ Add</button>`:''}</div>
     ${pTasks.map(t => `<div class="card" style="padding:11px 13px; display:flex; justify-content:space-between; align-items:center;">
-      <div><div style="font-weight:700; ${t.Status==='Done'?'text-decoration:line-through;color:var(--muted)':''}">${t.Title}</div><div style="font-size:0.72rem; color:var(--muted);">${t.Assigned_To}</div></div>
+      <div><div style="font-weight:600; ${t.Status==='Done'?'text-decoration:line-through;color:var(--muted)':''}">${t.Title}</div><div style="font-size:0.72rem; color:var(--muted);">${t.Assigned_To}</div></div>
       ${u.Edit_Access?`<button class="btn btn-outline btn-sm" onclick="toggleTask('${t.Task_ID}')">${t.Status==='Done'?'✓ Done':'Mark Done'}</button>`:`<span class="badge b-pending">${t.Status}</span>`}
     </div>`).join('')}`;
 
@@ -791,7 +808,7 @@
     const total = d.invitations.length;
     let html = `<div class="card" style="background:linear-gradient(135deg, #FFF1F2 0%, #FFFBEB 100%); border-color:#FECDD3;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div><div style="font-size:0.72rem; font-weight:800; color:var(--primary); letter-spacing:0.05em;">INVITATIONS (PRJ-01)</div><div style="font-size:1.15rem; font-weight:800; margin-top:2px;">${done} / ${total} Delivered</div></div>
+        <div><div style="font-size:0.72rem; font-weight:700; color:var(--primary); letter-spacing:0.04em;">INVITATIONS (PRJ-01)</div><div style="font-size:1.12rem; font-weight:800; margin-top:2px;">${done} / ${total} Delivered</div></div>
         <button class="btn btn-outline btn-sm" onclick="STATE.projectId='PRJ-01';render()">Print & Budget →</button>
       </div>
       <div class="prog-track"><div class="prog-fill" style="width:${total?Math.round((done/total)*100):0}%"></div></div>
@@ -836,7 +853,7 @@
     const list = STATE.data.money || [];
     el.innerHTML = `<div class="section-head"><h3>Money Ledger (${list.length})</h3><button class="btn btn-primary btn-sm" onclick="openMoneyModal('PRJ-01')">+ Add</button></div>
     ${list.map(m => `<div class="card">
-      <div style="display:flex; justify-content:space-between; font-weight:800;"><span>${m.Vendor}</span><span style="color:var(--success)">${inr(m.Amount)}</span></div>
+      <div style="display:flex; justify-content:space-between; font-weight:700;"><span>${m.Vendor}</span><span style="color:var(--success)">${inr(m.Amount)}</span></div>
       <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">${m.Project_ID} • ${m.Type} (${m.Mode}) • ${String(m.Date).slice(0,10)} • By ${m.Paid_By}</div>
       ${m.Receipt_URL ? `<a href="${m.Receipt_URL}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:7px; text-decoration:none;">🧾 View Receipt</a>` : ''}
     </div>`).join('')}`;
@@ -882,7 +899,7 @@
     sendOrQueue({ action: 'toggleInvite', inviteId: id, status }, () => { i.Status = status; i.Given_By = STATE.data.user.Name; });
   }
   function openTaskModal(pid = 'PRJ-01') {
-    showModal(`<h3 class="serif-title" style="margin-bottom:12px;">New Task</h3>
+    showModal(`<h3 style="margin-bottom:12px;">New Task</h3>
       <select id="tPrj">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
       <input id="tTitle" placeholder="Task title" />
       <select id="tWho">${STATE.data.users.map(u => `<option value="${u.Name}">${u.Name}</option>`).join('')}</select>
@@ -899,7 +916,7 @@
   }
   function openEditTask(id) {
     const t = STATE.data.tasks.find(x => x.Task_ID === id);
-    showModal(`<h3 class="serif-title" style="margin-bottom:12px;">Edit ${id}</h3>
+    showModal(`<h3 style="margin-bottom:12px;">Edit ${id}</h3>
       <input id="eT" value="${t.Title}" />
       <select id="eS"><option ${t.Status==='Pending'?'selected':''}>Pending</option><option ${t.Status==='In Progress'?'selected':''}>In Progress</option><option ${t.Status==='Done'?'selected':''}>Done</option><option ${t.Status==='Cancelled'?'selected':''}>Cancelled</option></select>
       <textarea id="eN">${t.Notes||''}</textarea>
@@ -912,7 +929,7 @@
     sendOrQueue({ action: 'saveTask', task }, () => Object.assign(t, task));
   }
   function openMoneyModal(pid) {
-    showModal(`<h3 class="serif-title" style="margin-bottom:12px;">Record Money Entry</h3>
+    showModal(`<h3 style="margin-bottom:12px;">Record Money Entry</h3>
       <select id="mPrj">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
       <select id="mType"><option value="Paid">Payment Given (Paid)</option><option value="Deal">Deal Finalized</option></select>
       <input id="mVen" placeholder="Vendor Name" />
@@ -933,7 +950,7 @@
     } else { closeModal(); sendOrQueue({ action: 'saveMoney', entry }); }
   }
   function openInviteModal() {
-    showModal(`<h3 class="serif-title" style="margin-bottom:12px;">Add Guest</h3>
+    showModal(`<h3 style="margin-bottom:12px;">Add Guest</h3>
       <input id="iN" placeholder="Guest Name" /><input id="iA" placeholder="Village / City" />
       <select id="iD"><option>Center</option><option>North</option><option>West</option><option>East</option><option>South</option><option>Outstation</option></select>
       <input id="iC" type="number" value="1" />
@@ -946,7 +963,7 @@
     sendOrQueue({ action: 'addInvite', invite }, () => STATE.data.invitations.push({ ...invite, Invite_ID: 'NEW', Status: 'Pending' }));
   }
   function openNewProject() {
-    showModal(`<h3 class="serif-title" style="margin-bottom:12px;">New Project</h3>
+    showModal(`<h3 style="margin-bottom:12px;">New Project</h3>
       <input id="pN" placeholder="Project Name" /><input id="pD" type="date" /><input id="pB" type="number" placeholder="Budget (₹)" /><input id="pDl" type="number" placeholder="Finalized Deal (₹)" />
       <button class="btn btn-primary" style="width:100%;" onclick="submitPrj()">Create</button>`);
   }
@@ -962,7 +979,7 @@
   }
   function openPinSetup() {
     closeAllMenus();
-    showModal(`<h3 class="serif-title" style="margin-bottom:12px;">Set 4-Digit PIN</h3><input id="pBox" maxlength="4" inputmode="numeric" placeholder="4 digits" /><button class="btn btn-primary" style="width:100%;" onclick="savePin()">Save PIN</button>`);
+    showModal(`<h3 style="margin-bottom:12px;">Set 4-Digit PIN</h3><input id="pBox" maxlength="4" inputmode="numeric" placeholder="4 digits" /><button class="btn btn-primary" style="width:100%;" onclick="savePin()">Save PIN</button>`);
   }
   function savePin() {
     const pin = document.getElementById('pBox').value.trim();
