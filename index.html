@@ -389,7 +389,7 @@
     <div id="googleBtnWrap" style="min-height:46px; display:flex; align-items:center; justify-content:center;">
       <div class="spinner"></div>
     </div>
-    <p id="loginStatus" style="margin-top:14px; font-size:0.8rem; color:var(--muted);">Connecting to server...</p>
+    <p id="loginStatus" style="margin-top:14px; font-size:0.8rem; color:var(--muted);">Loading Google Sign-In...</p>
   </div>
 </div>
 
@@ -491,13 +491,12 @@
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
 
-  // Fallback Google Client ID (auto-overridden by Config tab once loaded)
-  const FALLBACK_CLIENT_ID = '31856310794-bs4ujmvpgbgkqmmvmru';
+  // Exact Google Client ID verified from your Config endpoint response!
+  const VERIFIED_CLIENT_ID = '31856310794-bs4ujmvpgbgkqmmvmruulodvlh4g10e3.apps.googleusercontent.com';
 
-  const CACHE_KEY = 'vivah_v6_cache';
-  const QUEUE_KEY = 'vivah_v6_queue';
-  const TOKEN_KEY = 'vivah_v6_token';
-  const CLIENT_ID_KEY = 'vivah_v6_client_id';
+  const CACHE_KEY = 'vivah_v7_cache';
+  const QUEUE_KEY = 'vivah_v7_queue';
+  const TOKEN_KEY = 'vivah_v7_token';
 
   let STATE = {
     idToken: localStorage.getItem(TOKEN_KEY) || '',
@@ -512,13 +511,30 @@
 
   document.documentElement.style.setProperty('--scale', STATE.scale);
 
-  // Unregister old service workers cleanly
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
   }
 
   window.addEventListener('online', () => { updateSyncBadge(); syncOfflineQueue(); });
   window.addEventListener('offline', () => updateSyncBadge());
+
+  function setGlobalLoading(show, text = 'Loading...') {
+    const el = document.getElementById('globalLoader');
+    document.getElementById('globalLoaderText').innerText = text;
+    el.classList.toggle('hidden', !show);
+  }
+
+  function setSyncingState(isSyncing) {
+    const b = document.getElementById('syncBadge');
+    const rBtn = document.getElementById('refreshBtn');
+    if (isSyncing) {
+      b.innerHTML = `<span class="spinner-dark-sm"></span> Syncing...`;
+      if (rBtn) rBtn.innerHTML = `<span class="spinner-dark-sm"></span>`;
+    } else {
+      if (rBtn) rBtn.innerText = '↻';
+      updateSyncBadge();
+    }
+  }
 
   window.onload = () => {
     const cached = localStorage.getItem(CACHE_KEY);
@@ -549,14 +565,25 @@
     });
   }
 
-  function renderGoogleSignIn(clientId) {
-    const btnWrap = document.getElementById('googleBtnWrap');
+  async function initGoogleButton() {
     const statusEl = document.getElementById('loginStatus');
+    const btnWrap = document.getElementById('googleBtnWrap');
+    btnWrap.innerHTML = '<div class="spinner"></div>';
+    statusEl.innerText = 'Loading Google Sign-In...';
+
+    const gsiReady = await waitForGoogleGSI();
+    if (!gsiReady) {
+      btnWrap.innerHTML = `<button class="btn btn-primary" onclick="location.reload()">↻ Reload Page</button>`;
+      statusEl.innerText = 'Google Sign-In failed to load. Check internet.';
+      return;
+    }
+
+    // Render Google button immediately using the verified Client ID (no blocking network call before login)
     btnWrap.innerHTML = '';
     statusEl.innerText = 'Sign in with your approved family Gmail';
 
     google.accounts.id.initialize({
-      client_id: clientId.trim(),
+      client_id: VERIFIED_CLIENT_ID,
       callback: (r) => {
         STATE.idToken = r.credential;
         localStorage.setItem(TOKEN_KEY, STATE.idToken);
@@ -565,74 +592,21 @@
         refreshFromServer(true, true);
       }
     });
+
     google.accounts.id.renderButton(btnWrap, {
       theme: 'filled_blue',
       size: 'large',
       shape: 'pill',
       width: 260
     });
-  }
 
-  async function initGoogleButton() {
-    const statusEl = document.getElementById('loginStatus');
-    const btnWrap = document.getElementById('googleBtnWrap');
-    btnWrap.innerHTML = '<div class="spinner"></div>';
-
-    // 1. Wait for Google GSI script first
-    const gsiReady = await waitForGoogleGSI();
-    if (!gsiReady) {
-      btnWrap.innerHTML = `<button class="btn btn-primary" onclick="location.reload()">↻ Reload Page</button>`;
-      statusEl.innerText = 'Google Sign-In library failed to load. Check internet.';
-      return;
-    }
-
-    // 2. If we already cached a valid full Google Client ID, render button IMMEDIATELY (0ms wait!)
-    const savedClientId = localStorage.getItem(CLIENT_ID_KEY);
-    if (savedClientId && savedClientId.includes('.apps.googleusercontent.com')) {
-      renderGoogleSignIn(savedClientId);
-    }
-
-    // 3. Fetch latest Config from Apps Script (with 8s timeout)
-    try {
-      if (!savedClientId) statusEl.innerText = 'Fetching portal config...';
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 8000);
-
-      const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now(), {
-        method: 'GET',
-        redirect: 'follow',
-        signal: ctrl.signal
-      });
-      clearTimeout(tid);
-
-      const text = await res.text();
-      let cfg;
-      try {
-        cfg = JSON.parse(text);
-      } catch (e) {
-        if (!savedClientId) {
-          btnWrap.innerHTML = `<button class="btn btn-primary" onclick="initGoogleButton()">↻ Retry</button>`;
-          statusEl.innerHTML = 'Apps Script returned HTML instead of JSON.<br/>Open Apps Script → <b>Deploy → New deployment</b> with <b>Anyone</b>.';
-        }
-        return;
-      }
-
-      if (cfg.appName) document.getElementById('loginAppTitle').innerText = cfg.appName;
-      if (cfg.googleClientId && !cfg.googleClientId.startsWith('(')) {
-        localStorage.setItem(CLIENT_ID_KEY, cfg.googleClientId.trim());
-        if (savedClientId !== cfg.googleClientId.trim()) {
-          renderGoogleSignIn(cfg.googleClientId.trim());
-        }
-      } else if (!savedClientId) {
-        btnWrap.innerHTML = '';
-        statusEl.innerText = 'Please paste your full GOOGLE_CLIENT_ID in the Config tab of Google Sheet.';
-      }
-    } catch (e) {
-      if (!savedClientId) {
-        btnWrap.innerHTML = `<button class="btn btn-primary" onclick="initGoogleButton()">↻ Tap to Retry</button>`;
-        statusEl.innerHTML = 'Could not connect to Apps Script.<br/><span style="font-size:0.74rem;">Tip: Create a <b>New Deployment</b> in Apps Script with Who has access = <b>Anyone</b>.</span>';
-      }
-    }
+    // Silently refresh appName in background
+    fetch(APPS_SCRIPT_URL + '?t=' + Date.now())
+      .then(r => r.json())
+      .then(cfg => {
+        if (cfg && cfg.appName) document.getElementById('loginAppTitle').innerText = cfg.appName;
+      })
+      .catch(() => {});
   }
 
   async function api(payload) {
@@ -714,9 +688,7 @@
   }
 
   function logoutUser() {
-    const cid = localStorage.getItem(CLIENT_ID_KEY);
     localStorage.clear();
-    if (cid) localStorage.setItem(CLIENT_ID_KEY, cid);
     sessionStorage.clear();
     location.reload();
   }
