@@ -19,7 +19,6 @@
       --primary-light: #FFF1F2;
       --gold: #B45309;
       --gold-soft: #FEF3C7;
-      --gold-border: #FDE68A;
       --text: #18181B;
       --muted: #71717A;
       --border: #E4E4E7;
@@ -53,6 +52,51 @@
     }
 
     .hidden { display: none !important; }
+
+    /* Global Loader Spinner Overlay & Inline Spinners */
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(136, 19, 55, 0.16);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    .spinner-sm {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    .spinner-dark-sm {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(136, 19, 55, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .global-loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(3px);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
 
     /* Clean Login Screen */
     .full-screen {
@@ -93,7 +137,7 @@
       box-shadow: 0 10px 24px rgba(136, 19, 55, 0.22);
     }
 
-    /* Clean Header */
+    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -129,7 +173,7 @@
       color: var(--success);
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       cursor: pointer;
       margin-top: 2px;
     }
@@ -266,6 +310,7 @@
     .b-pending { background: var(--gold-soft); color: var(--warn); }
 
     .btn { padding: 8px 14px; border-radius: 10px; border: none; font-weight: 600; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 8px; }
@@ -320,14 +365,20 @@
     .modal-box { background: var(--surface); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px 16px 28px; max-height: 88vh; overflow-y: auto; }
 
     .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding: 4px 0 12px; }
-    .msg { padding: 10px 13px; border-radius: 14px; font-size: 0.86rem; line-height: 1.45; max-width: 88%; }
+    .msg { padding: 10px 13px; border-radius: 14px; font-size: 0.86rem; line-height: 1.45; max-width: 88%; display: flex; align-items: center; gap: 8px; }
     .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
-    .msg.ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+    .msg.ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; flex-direction: column; align-items: flex-start; }
 
     @media print { header, nav.bottom-nav { display: none !important; } body { max-width: 100%; background: #fff; } }
   </style>
 </head>
 <body>
+
+<!-- GLOBAL LOADING OVERLAY -->
+<div id="globalLoader" class="global-loader hidden">
+  <div class="spinner" style="width:34px; height:34px;"></div>
+  <div id="globalLoaderText" style="font-size:0.84rem; font-weight:600; color:var(--primary);">Loading...</div>
+</div>
 
 <!-- 1. CLEAN LOGIN SCREEN -->
 <div id="loginScreen" class="full-screen">
@@ -344,7 +395,9 @@
     <p style="color:var(--muted); font-size:0.85rem; line-height:1.45; max-width:270px; margin-bottom:22px;">
       Private Family Wedding Planner, Invitations & Expense Manager
     </p>
-    <div id="googleBtnWrap" style="min-height:44px; display:flex; align-items:center; justify-content:center;"></div>
+    <div id="googleBtnWrap" style="min-height:46px; display:flex; align-items:center; justify-content:center;">
+      <div class="spinner"></div>
+    </div>
     <p id="loginStatus" style="margin-top:14px; font-size:0.8rem; color:var(--muted);">Connecting to server...</p>
   </div>
 </div>
@@ -382,7 +435,7 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
-      <button class="icon-btn" title="Sync Now" onclick="refreshFromServer()">↻</button>
+      <button class="icon-btn" id="refreshBtn" title="Sync Now" onclick="refreshFromServer(false, true)">↻</button>
       <div class="avatar-btn" id="avatarBtn" onclick="toggleProfileMenu()">R</div>
     </div>
   </header>
@@ -447,9 +500,9 @@
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
 
-  const CACHE_KEY = 'vivah_v4_cache';
-  const QUEUE_KEY = 'vivah_v4_queue';
-  const TOKEN_KEY = 'vivah_v4_token';
+  const CACHE_KEY = 'vivah_v5_cache';
+  const QUEUE_KEY = 'vivah_v5_queue';
+  const TOKEN_KEY = 'vivah_v5_token';
 
   let STATE = {
     idToken: localStorage.getItem(TOKEN_KEY) || '',
@@ -463,9 +516,34 @@
   };
 
   document.documentElement.style.setProperty('--scale', STATE.scale);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+  // Unregister any old cached Service Worker so fresh code always loads immediately
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => r.unregister());
+    }).catch(() => {});
+  }
+
   window.addEventListener('online', () => { updateSyncBadge(); syncOfflineQueue(); });
   window.addEventListener('offline', () => updateSyncBadge());
+
+  function setGlobalLoading(show, text = 'Loading...') {
+    const el = document.getElementById('globalLoader');
+    document.getElementById('globalLoaderText').innerText = text;
+    el.classList.toggle('hidden', !show);
+  }
+
+  function setSyncingState(isSyncing) {
+    const b = document.getElementById('syncBadge');
+    const rBtn = document.getElementById('refreshBtn');
+    if (isSyncing) {
+      b.innerHTML = `<span class="spinner-dark-sm"></span> Syncing...`;
+      if (rBtn) rBtn.innerHTML = `<span class="spinner-dark-sm"></span>`;
+    } else {
+      if (rBtn) rBtn.innerText = '↻';
+      updateSyncBadge();
+    }
+  }
 
   window.onload = async () => {
     const cached = localStorage.getItem(CACHE_KEY);
@@ -474,14 +552,13 @@
       bootUI(false);
     }
     if (STATE.idToken) {
-      refreshFromServer(true);
+      refreshFromServer(true, !cached);
     } else {
       initGoogleButton();
     }
   };
 
-  // Helper: Wait until Google GSI library has finished loading asynchronously
-  function waitForGoogleGSI(timeoutMs = 6000) {
+  function waitForGoogleGSI(timeoutMs = 7000) {
     return new Promise((resolve) => {
       if (window.google && window.google.accounts && window.google.accounts.id) return resolve(true);
       const start = Date.now();
@@ -499,42 +576,70 @@
 
   async function initGoogleButton() {
     const statusEl = document.getElementById('loginStatus');
+    const btnWrap = document.getElementById('googleBtnWrap');
+    btnWrap.innerHTML = '<div class="spinner"></div>';
+
     try {
-      statusEl.innerText = 'Loading portal settings...';
-      // Use fast GET request (handles Apps Script 302 redirects cleanly without CORS preflight hang)
-      const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
-      const cfg = await res.json();
+      statusEl.innerText = 'Connecting to server...';
+      // AbortController with 10s timeout so it NEVER hangs forever
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 10000);
+
+      const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now(), {
+        method: 'GET',
+        redirect: 'follow',
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+
+      const rawText = await res.text();
+      let cfg;
+      try {
+        cfg = JSON.parse(rawText);
+      } catch (parseErr) {
+        btnWrap.innerHTML = '';
+        statusEl.innerHTML = 'Apps Script returned HTML instead of JSON. Make sure Web App is deployed with <b>Who has access: Anyone</b>.';
+        return;
+      }
 
       if (cfg.appName) document.getElementById('loginAppTitle').innerText = cfg.appName;
       if (!cfg.googleClientId || cfg.googleClientId.startsWith('(')) {
-        statusEl.innerText = 'Please add GOOGLE_CLIENT_ID in the Config tab of your Google Sheet.';
+        btnWrap.innerHTML = '';
+        statusEl.innerText = 'Please paste GOOGLE_CLIENT_ID in the Config tab of your Google Sheet.';
         return;
       }
 
+      statusEl.innerText = 'Loading Google Sign-In...';
       const gsiReady = await waitForGoogleGSI();
       if (!gsiReady) {
-        statusEl.innerText = 'Google Sign-In script blocked or slow. Please refresh page.';
+        btnWrap.innerHTML = `<button class="btn btn-outline" onclick="initGoogleButton()">↻ Retry Sign-In</button>`;
+        statusEl.innerText = 'Google Sign-In took too long to load.';
         return;
       }
 
+      btnWrap.innerHTML = '';
       statusEl.innerText = 'Sign in with your approved family Gmail';
       google.accounts.id.initialize({
         client_id: cfg.googleClientId.trim(),
         callback: (r) => {
           STATE.idToken = r.credential;
           localStorage.setItem(TOKEN_KEY, STATE.idToken);
+          btnWrap.innerHTML = '<div class="spinner"></div>';
           statusEl.innerText = 'Verifying family access...';
-          refreshFromServer(true);
+          refreshFromServer(true, true);
         }
       });
-      google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), {
+      google.accounts.id.renderButton(btnWrap, {
         theme: 'filled_blue',
         size: 'large',
         shape: 'pill',
         width: 260
       });
     } catch (e) {
-      statusEl.innerHTML = 'Connection issue. <a href="#" onclick="initGoogleButton();return false;" style="color:var(--primary);font-weight:700;">Tap to Retry</a>';
+      btnWrap.innerHTML = `<button class="btn btn-primary" onclick="initGoogleButton()">↻ Tap to Retry</button>`;
+      statusEl.innerText = e.name === 'AbortError'
+        ? 'Server took too long to respond. Tap Retry.'
+        : 'Unable to reach Apps Script. Check deployment permissions (Anyone).';
     }
   }
 
@@ -542,15 +647,21 @@
     payload.idToken = STATE.idToken;
     const res = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
+      redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
     return await res.json();
   }
 
-  async function refreshFromServer(checkPin = false) {
+  async function refreshFromServer(checkPin = false, showOverlay = false) {
+    if (showOverlay) setGlobalLoading(true, 'Syncing wedding data...');
+    setSyncingState(true);
     try {
       const res = await api({ action: 'bootstrap' });
+      setGlobalLoading(false);
+      setSyncingState(false);
+
       if (res.status === 'pending_approval') {
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('pendingScreen').classList.remove('hidden');
@@ -566,7 +677,9 @@
       localStorage.setItem(CACHE_KEY, JSON.stringify(STATE.data));
       bootUI(checkPin);
     } catch (e) {
-      updateSyncBadge();
+      setGlobalLoading(false);
+      setSyncingState(false);
+      if (!STATE.data) initGoogleButton();
     }
   }
 
@@ -619,7 +732,7 @@
     document.documentElement.style.setProperty('--scale', STATE.scale);
   }
 
-  function sendOrQueue(payload, optimistic) {
+  function sendOrQueue(payload, optimistic, showLoader = false) {
     if (optimistic) optimistic();
     localStorage.setItem(CACHE_KEY, JSON.stringify(STATE.data));
     render();
@@ -631,14 +744,26 @@
       updateSyncBadge();
       return;
     }
-    api(payload).then(r => { if (r.status === 'ok') refreshFromServer(false); else alert(r.message); });
+    if (showLoader) setGlobalLoading(true, 'Saving...');
+    setSyncingState(true);
+    api(payload).then(r => {
+      setGlobalLoading(false);
+      setSyncingState(false);
+      if (r.status === 'ok') refreshFromServer(false, false);
+      else alert(r.message);
+    }).catch(() => {
+      setGlobalLoading(false);
+      setSyncingState(false);
+    });
   }
 
   async function syncOfflineQueue() {
     const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
     if (!q.length || !navigator.onLine) return;
+    setSyncingState(true);
     const r = await api({ action: 'batchSync', queue: q });
-    if (r.status === 'ok') { localStorage.removeItem(QUEUE_KEY); updateSyncBadge(); refreshFromServer(false); }
+    setSyncingState(false);
+    if (r.status === 'ok') { localStorage.removeItem(QUEUE_KEY); updateSyncBadge(); refreshFromServer(false, false); }
   }
 
   function updateSyncBadge() {
@@ -839,8 +964,11 @@
     </div>
     <div class="chat-box">
       <div class="msg ai">Namaste ${u.Name.split(' ')[0]}! Ask me about pending payments, tasks, or invitations.</div>
-      ${STATE.chat.map(m => `<div class="msg ${m.role}">${m.text.replace(/
-/g,'<br/>')}${m.edit?`<div style="margin-top:6px;"><button class="btn btn-primary btn-sm" onclick="jumpEdit('${m.edit.type}','${m.edit.id}')">✏️ Edit ${m.edit.id}</button></div>`:''}</div>`).join('')}
+      ${STATE.chat.map(m => {
+        if (m.loading) return `<div class="msg ai" style="flex-direction:row;align-items:center;"><span class="spinner-dark-sm"></span> <span>Checking Google Sheet...</span></div>`;
+        return `<div class="msg ${m.role}">${m.text.replace(/
+/g,'<br/>')}${m.edit?`<div style="margin-top:6px;"><button class="btn btn-primary btn-sm" onclick="jumpEdit('${m.edit.type}','${m.edit.id}')">✏️ Edit ${m.edit.id}</button></div>`:''}</div>`;
+      }).join('')}
     </div>
     <div style="display:flex; gap:6px;">
       <button class="icon-btn" onclick="voiceAsk()">🎤</button>
@@ -887,16 +1015,16 @@
   function toggleTask(id) {
     const t = STATE.data.tasks.find(x => x.Task_ID === id);
     const st = t.Status === 'Done' ? 'Pending' : 'Done';
-    sendOrQueue({ action: 'saveTask', task: { Task_ID: id, Status: st } }, () => t.Status = st);
+    sendOrQueue({ action: 'saveTask', task: { Task_ID: id, Status: st } }, () => t.Status = st, false);
   }
   function savePrjNotes(pid) {
     const notes = document.getElementById('notesBox').value;
     const p = STATE.data.projects.find(x => x.Project_ID === pid);
-    sendOrQueue({ action: 'saveProjectNotes', projectId: pid, notes }, () => { p.Notes = notes; alert('Saved!'); });
+    sendOrQueue({ action: 'saveProjectNotes', projectId: pid, notes }, () => { p.Notes = notes; }, true);
   }
   function toggleInv(id, status) {
     const i = STATE.data.invitations.find(x => x.Invite_ID === id);
-    sendOrQueue({ action: 'toggleInvite', inviteId: id, status }, () => { i.Status = status; i.Given_By = STATE.data.user.Name; });
+    sendOrQueue({ action: 'toggleInvite', inviteId: id, status }, () => { i.Status = status; i.Given_By = STATE.data.user.Name; }, false);
   }
   function openTaskModal(pid = 'PRJ-01') {
     showModal(`<h3 style="margin-bottom:12px;">New Task</h3>
@@ -912,7 +1040,7 @@
     const task = { Project_ID: document.getElementById('tPrj').value, Title: document.getElementById('tTitle').value.trim(), Assigned_To: document.getElementById('tWho').value, External_Helper: document.getElementById('tExt').value.trim(), Due_Date: document.getElementById('tDue').value, Notes: document.getElementById('tNote').value.trim() };
     if (!task.Title) return;
     closeModal();
-    sendOrQueue({ action: 'saveTask', task }, () => STATE.data.tasks.unshift({ ...task, Task_ID: 'NEW', Status: 'Pending' }));
+    sendOrQueue({ action: 'saveTask', task }, () => STATE.data.tasks.unshift({ ...task, Task_ID: 'NEW', Status: 'Pending' }), true);
   }
   function openEditTask(id) {
     const t = STATE.data.tasks.find(x => x.Task_ID === id);
@@ -926,7 +1054,7 @@
     const t = STATE.data.tasks.find(x => x.Task_ID === id);
     const task = { Task_ID: id, Title: document.getElementById('eT').value, Status: document.getElementById('eS').value, Notes: document.getElementById('eN').value };
     closeModal();
-    sendOrQueue({ action: 'saveTask', task }, () => Object.assign(t, task));
+    sendOrQueue({ action: 'saveTask', task }, () => Object.assign(t, task), true);
   }
   function openMoneyModal(pid) {
     showModal(`<h3 style="margin-bottom:12px;">Record Money Entry</h3>
@@ -944,10 +1072,11 @@
     const entry = { Project_ID: document.getElementById('mPrj').value, Type: document.getElementById('mType').value, Vendor: document.getElementById('mVen').value.trim(), Amount: Number(document.getElementById('mAmt').value || 0), Mode: document.getElementById('mMod').value };
     if (!entry.Vendor || !entry.Amount) return;
     if (f) {
+      setGlobalLoading(true, 'Uploading receipt to Drive...');
       const r = new FileReader();
-      r.onload = e => { entry.receiptBase64 = e.target.result; entry.receiptMimeType = f.type; closeModal(); sendOrQueue({ action: 'saveMoney', entry }); };
+      r.onload = e => { entry.receiptBase64 = e.target.result; entry.receiptMimeType = f.type; closeModal(); sendOrQueue({ action: 'saveMoney', entry }, null, true); };
       r.readAsDataURL(f);
-    } else { closeModal(); sendOrQueue({ action: 'saveMoney', entry }); }
+    } else { closeModal(); sendOrQueue({ action: 'saveMoney', entry }, null, true); }
   }
   function openInviteModal() {
     showModal(`<h3 style="margin-bottom:12px;">Add Guest</h3>
@@ -960,7 +1089,7 @@
     const invite = { Guest_Name: document.getElementById('iN').value.trim(), Area: document.getElementById('iA').value.trim(), Direction: document.getElementById('iD').value, Cards: Number(document.getElementById('iC').value || 1) };
     if (!invite.Guest_Name) return;
     closeModal();
-    sendOrQueue({ action: 'addInvite', invite }, () => STATE.data.invitations.push({ ...invite, Invite_ID: 'NEW', Status: 'Pending' }));
+    sendOrQueue({ action: 'addInvite', invite }, () => STATE.data.invitations.push({ ...invite, Invite_ID: 'NEW', Status: 'Pending' }), true);
   }
   function openNewProject() {
     showModal(`<h3 style="margin-bottom:12px;">New Project</h3>
@@ -971,11 +1100,11 @@
     const project = { Project_Name: document.getElementById('pN').value.trim(), Deadline: document.getElementById('pD').value, Budget: Number(document.getElementById('pB').value || 0), Deal: Number(document.getElementById('pDl').value || 0) };
     if (!project.Project_Name) return;
     closeModal();
-    sendOrQueue({ action: 'createProject', project });
+    sendOrQueue({ action: 'createProject', project }, null, true);
   }
   function saveUser(email) {
     const target = { Email: email, Status: document.getElementById('st_' + email).value, Finance_Access: document.getElementById('fa_' + email).checked, Edit_Access: document.getElementById('ea_' + email).checked };
-    sendOrQueue({ action: 'updateUser', target }, () => alert('Access updated!'));
+    sendOrQueue({ action: 'updateUser', target }, null, true);
   }
   function openPinSetup() {
     closeAllMenus();
@@ -984,7 +1113,7 @@
   function savePin() {
     const pin = document.getElementById('pBox').value.trim();
     closeModal();
-    sendOrQueue({ action: 'updatePin', pin }, () => { STATE.data.user.PIN = pin; alert('PIN saved!'); });
+    sendOrQueue({ action: 'updatePin', pin }, () => { STATE.data.user.PIN = pin; }, true);
   }
   function voiceAsk() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -993,7 +1122,7 @@
   }
   async function askAI() {
     const inp = document.getElementById('aiQ'); const q = inp.value.trim(); if (!q) return; inp.value = '';
-    STATE.chat.push({ role: 'user', text: q }, { role: 'ai', text: 'Checking sheet...' }); render();
+    STATE.chat.push({ role: 'user', text: q }, { role: 'ai', loading: true }); render();
     const res = await api({ action: 'askAI', question: q });
     STATE.chat.pop();
     if (res.status === 'ok') { STATE.data.user.AI_Limit = res.result.remaining; STATE.chat.push({ role: 'ai', text: res.result.answer, edit: res.result.editTarget }); }
@@ -1002,7 +1131,13 @@
   }
   function jumpEdit(type, id) { if (type === 'task') openEditTask(id); else { STATE.projectId = id; render(); } }
   function printReport() { closeAllMenus(); window.print(); }
-  async function backupNow() { closeAllMenus(); const r = await api({ action: 'backupNow' }); alert(r.status === 'ok' ? 'Backup saved: ' + r.result.name : r.message); }
+  async function backupNow() {
+    closeAllMenus();
+    setGlobalLoading(true, 'Creating Drive backup...');
+    const r = await api({ action: 'backupNow' });
+    setGlobalLoading(false);
+    alert(r.status === 'ok' ? 'Backup saved: ' + r.result.name : r.message);
+  }
   function showModal(h) { document.getElementById('modalContent').innerHTML = h; document.getElementById('modal').classList.remove('hidden'); }
   function closeModal() { document.getElementById('modal').classList.add('hidden'); }
 </script>
