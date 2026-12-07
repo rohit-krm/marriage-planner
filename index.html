@@ -19,7 +19,6 @@
           fontFamily: { sans: ['Inter', 'Roboto', 'sans-serif'] },
           colors: {
             crimson: '#881337',
-            crimsonDark: '#5F0D26',
             crimsonSoft: '#FFF1F2',
             gold: '#B45309',
             goldSoft: '#FEF3C7',
@@ -39,7 +38,7 @@
       -webkit-font-smoothing: antialiased;
     }
     .spinner {
-      width: 26px; height: 26px;
+      width: 24px; height: 24px;
       border: 3px solid rgba(136, 19, 55, 0.16);
       border-top-color: #881337;
       border-radius: 50%;
@@ -56,15 +55,12 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Responsive Sidebar (Fixed on Desktop md+, Slide-out Drawer on Mobile) */
-    .sidebar-panel {
-      transition: transform 0.22s ease;
-    }
+    .sidebar-panel { transition: transform 0.22s ease; }
     @media (max-width: 767px) {
       .sidebar-panel {
         position: fixed;
         top: 0; bottom: 0; left: 0;
-        width: 272px;
+        width: 268px;
         z-index: 90;
         transform: translateX(-100%);
       }
@@ -84,8 +80,8 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-<!-- GLOBAL LOADING OVERLAY -->
-<div id="globalLoader" class="hidden fixed inset-0 z-50 bg-white/75 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2.5">
+<!-- GLOBAL LOADER -->
+<div id="globalLoader" class="hidden fixed inset-0 z-50 bg-white/80 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2.5">
   <div class="spinner w-9 h-9"></div>
   <div id="globalLoaderText" class="text-sm font-semibold text-crimson">Syncing...</div>
 </div>
@@ -108,7 +104,7 @@
     <div id="googleBtnWrap" class="min-h-[44px] flex items-center justify-center">
       <div class="spinner"></div>
     </div>
-    <p id="loginStatus" class="mt-3.5 text-xs text-stone-500">Loading Google Sign-In...</p>
+    <p id="loginStatus" class="mt-3.5 text-xs text-stone-500">Connecting...</p>
   </div>
 </div>
 
@@ -134,13 +130,12 @@
   </div>
 </div>
 
-<!-- MAIN RESPONSIVE SHELL (Desktop Sidebar + Mobile Drawer + Bottom Nav) -->
+<!-- MAIN RESPONSIVE SHELL -->
 <div id="appShell" class="hidden flex-1 flex flex-col md:flex-row min-h-screen">
 
-  <!-- Mobile Backdrop -->
   <div id="drawerOverlay" onclick="closeAllMenus()" class="hidden fixed inset-0 z-[85] bg-black/40 md:hidden"></div>
 
-  <!-- Left Sidebar (Core Navigation) -->
+  <!-- Left Sidebar -->
   <aside id="leftDrawer" class="sidebar-panel no-print bg-white border-r border-stone-200 md:w-64 md:shrink-0 flex flex-col justify-between p-4">
     <div>
       <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-stone-100">
@@ -148,13 +143,13 @@
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson to-gold flex items-center justify-center text-white text-base shadow-sm">💍</div>
           <div>
             <div class="text-sm font-extrabold text-crimson">Vivah 2026</div>
-            <div class="text-[11px] text-stone-400">Workspace Menu</div>
+            <div class="text-[11px] text-stone-400">Workspace</div>
           </div>
         </div>
         <button onclick="closeAllMenus()" class="md:hidden w-8 h-8 rounded-lg border border-stone-200 text-stone-500 flex items-center justify-center">✕</button>
       </div>
 
-      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mb-1.5">Core Views</div>
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mb-1.5">Menu</div>
       <button data-nav="projects" onclick="openNav('projects')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
         <span>📁</span><span>Projects</span>
       </button>
@@ -190,11 +185,11 @@
     </div>
 
     <div class="pt-3 border-t border-stone-100 text-[11px] text-stone-400">
-      Daily Backup: Scheduled 12:00 AM
+      Daily Backup: 12:00 AM
     </div>
   </aside>
 
-  <!-- Right Column: Top Header + Main Content + Mobile Bottom Bar -->
+  <!-- Right Column -->
   <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
     <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 px-4 py-2.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -209,7 +204,6 @@
         <button id="refreshBtn" onclick="refreshFromServer(false, true)" title="Refresh Data" class="w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700 hover:bg-stone-100">↻</button>
         <button id="avatarBtn" onclick="toggleProfileMenu()" class="w-9 h-9 rounded-full border-2 border-gold bg-crimson text-white font-bold text-xs overflow-hidden flex items-center justify-center">R</button>
 
-        <!-- Profile Dropdown -->
         <div id="profileMenu" class="hidden absolute right-0 top-12 w-64 bg-white border border-stone-200 rounded-2xl shadow-xl p-4 z-50">
           <div id="profName" class="text-sm font-bold text-stone-900">-</div>
           <div id="profRole" class="text-xs text-stone-500 mb-3">-</div>
@@ -230,10 +224,9 @@
       </div>
     </header>
 
-    <!-- Dynamic View Container -->
     <main id="mainView" class="w-full max-w-4xl mx-auto px-4 py-4 flex-1"></main>
 
-    <!-- Mobile Bottom Bar (Quick Core Switcher) -->
+    <!-- Mobile Bottom Bar -->
     <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-4 px-1 py-1.5">
       <button data-tab="projects" onclick="openNav('projects')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500">
         <span class="text-base">📁</span><span>Projects</span>
@@ -260,9 +253,9 @@
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
   const VERIFIED_CLIENT_ID = '31856310794-bs4ujmvpgbgkqmmvmruulodvlh4g10e3.apps.googleusercontent.com';
 
-  const CACHE_KEY = 'vivah_v8_cache';
-  const QUEUE_KEY = 'vivah_v8_queue';
-  const TOKEN_KEY = 'vivah_v8_token';
+  const CACHE_KEY = 'vivah_v9_cache';
+  const QUEUE_KEY = 'vivah_v9_queue';
+  const TOKEN_KEY = 'vivah_v9_token';
 
   let STATE = {
     idToken: localStorage.getItem(TOKEN_KEY) || '',
@@ -270,7 +263,6 @@
     nav: 'projects',
     selectedProjectId: null,
     personFilter: 'ALL',
-    agreementFilter: 'ALL',
     dirFilter: 'ALL',
     scale: parseFloat(localStorage.getItem('vivah_scale') || '1'),
     chat: []
@@ -315,19 +307,28 @@
     }
   };
 
-  function waitForGoogleGSI(timeoutMs = 8000) {
+  // Load Google Identity Services dynamically so it NEVER gets stuck waiting
+  function ensureGsiScript() {
     return new Promise((resolve) => {
       if (window.google && window.google.accounts && window.google.accounts.id) return resolve(true);
+      let s = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+      if (!s) {
+        s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        document.head.appendChild(s);
+      }
       const start = Date.now();
-      const timer = setInterval(() => {
+      const iv = setInterval(() => {
         if (window.google && window.google.accounts && window.google.accounts.id) {
-          clearInterval(timer);
+          clearInterval(iv);
           resolve(true);
-        } else if (Date.now() - start > timeoutMs) {
-          clearInterval(timer);
+        } else if (Date.now() - start > 6000) {
+          clearInterval(iv);
           resolve(false);
         }
-      }, 120);
+      }, 100);
     });
   }
 
@@ -335,17 +336,17 @@
     const statusEl = document.getElementById('loginStatus');
     const btnWrap = document.getElementById('googleBtnWrap');
     btnWrap.innerHTML = '<div class="spinner"></div>';
-    statusEl.innerText = 'Loading Google Sign-In...';
+    statusEl.innerText = 'Preparing Sign-In...';
 
-    const ready = await waitForGoogleGSI();
-    if (!ready) {
-      btnWrap.innerHTML = `<button onclick="location.reload()" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-bold">↻ Reload</button>`;
-      statusEl.innerText = 'Google Sign-In failed to load.';
+    const ok = await ensureGsiScript();
+    if (!ok) {
+      btnWrap.innerHTML = `<button onclick="initGoogleButton()" class="px-5 py-2.5 rounded-xl bg-crimson text-white text-xs font-bold shadow">↻ Retry Sign-In</button>`;
+      statusEl.innerText = 'Tap Retry if Sign-In button did not appear.';
       return;
     }
 
     btnWrap.innerHTML = '';
-    statusEl.innerText = 'Sign in with your approved family Gmail';
+    statusEl.innerText = 'Sign in with your family Gmail';
 
     google.accounts.id.initialize({
       client_id: VERIFIED_CLIENT_ID,
@@ -353,7 +354,7 @@
         STATE.idToken = r.credential;
         localStorage.setItem(TOKEN_KEY, STATE.idToken);
         btnWrap.innerHTML = '<div class="spinner"></div>';
-        statusEl.innerText = 'Verifying family access...';
+        statusEl.innerText = 'Verifying access...';
         refreshFromServer(true, true);
       }
     });
@@ -364,11 +365,6 @@
       shape: 'pill',
       width: 250
     });
-
-    fetch(APPS_SCRIPT_URL + '?t=' + Date.now())
-      .then(r => r.json())
-      .then(cfg => { if (cfg && cfg.appName) document.getElementById('loginAppTitle').innerText = cfg.appName; })
-      .catch(() => {});
   }
 
   async function api(payload) {
@@ -383,7 +379,7 @@
   }
 
   async function refreshFromServer(checkPin = false, showOverlay = false) {
-    if (showOverlay) setGlobalLoading(true, 'Loading wedding data...');
+    if (showOverlay) setGlobalLoading(true, 'Loading data...');
     setSyncingState(true);
     try {
       const res = await api({ action: 'bootstrap' });
@@ -398,7 +394,7 @@
       }
       if (res.status !== 'ok') {
         localStorage.removeItem(TOKEN_KEY);
-        document.getElementById('loginStatus').innerText = res.message || 'Please sign in again.';
+        document.getElementById('loginStatus').innerText = res.message || 'Sign in again';
         initGoogleButton();
         return;
       }
@@ -473,7 +469,7 @@
       updateSyncBadge();
       return;
     }
-    if (showLoader) setGlobalLoading(true, 'Saving changes...');
+    if (showLoader) setGlobalLoading(true, 'Saving...');
     setSyncingState(true);
     api(payload).then(r => {
       setGlobalLoading(false);
@@ -575,15 +571,11 @@
     }
   }
 
-  // 1. PROJECTS TAB (High-level cards -> click to see tasks, dates, comments & agreement)
   function renderProjectsTab(el) {
     const d = STATE.data, u = d.user;
     let html = `
       <div class="flex items-center justify-between mb-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-stone-900">Projects</h2>
-          <p class="text-xs text-stone-500">Tap a project to view tasks, dates & team comments</p>
-        </div>
+        <h2 class="text-lg font-extrabold text-stone-900">Projects</h2>
         ${u.Role === 'Admin' ? `<button onclick="openNewProjectModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow-sm">+ Project</button>` : ''}
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -600,7 +592,7 @@
               <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-gold border border-gold/20">${pTasks.length} Tasks • ${agreedCount} Agreed</span>
             </div>
             <div class="text-base font-bold text-stone-900 mb-1">${p.Project_Name}</div>
-            <div class="text-xs text-stone-500">📅 Target: ${String(p.Deadline || '').slice(0, 10) || 'TBD'}</div>
+            <div class="text-xs text-stone-500">📅 ${String(p.Deadline || '').slice(0, 10) || 'TBD'}</div>
           </div>
           ${u.Finance_Access ? `
             <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
@@ -617,7 +609,6 @@
     el.innerHTML = html;
   }
 
-  // PROJECT DETAIL DRILLDOWN (Tasks, Dates, Comments & Agreement)
   function renderProjectDrilldown(el, projectId) {
     const d = STATE.data, u = d.user;
     const p = d.projects.find(x => x.Project_ID === projectId);
@@ -625,18 +616,18 @@
 
     let html = `
       <div class="flex items-center justify-between mb-3">
-        <button onclick="STATE.selectedProjectId=null;render()" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-700">← All Projects</button>
-        ${u.Edit_Access ? `<button onclick="openTaskModal('${p.Project_ID}')" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold">+ Add Task</button>` : ''}
+        <button onclick="STATE.selectedProjectId=null;render()" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-700">← Back</button>
+        ${u.Edit_Access ? `<button onclick="openTaskModal('${p.Project_ID}')" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold">+ Task</button>` : ''}
       </div>
 
       <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm mb-3">
         <div class="text-[11px] font-bold text-crimson uppercase">${p.Project_ID}</div>
         <h2 class="text-lg font-extrabold text-stone-900 mt-0.5">${p.Project_Name}</h2>
-        <div class="text-xs text-stone-500 mt-1">📅 Deadline: ${String(p.Deadline || '').slice(0, 10) || 'TBD'} • Progress: <strong>${p.Progress || '0/0'}</strong></div>
+        <div class="text-xs text-stone-500 mt-1">📅 ${String(p.Deadline || '').slice(0, 10) || 'TBD'} • ${p.Progress || '0/0'}</div>
         <div class="mt-3">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-stone-700">Project Notes & Rules</span>
-            ${u.Edit_Access ? `<button onclick="savePrjNotes('${p.Project_ID}')" class="px-2.5 py-1 rounded-lg bg-crimsonSoft text-crimson text-xs font-bold">Save Notes</button>` : ''}
+            <span class="text-xs font-bold text-stone-700">Notes</span>
+            ${u.Edit_Access ? `<button onclick="savePrjNotes('${p.Project_ID}')" class="px-2.5 py-1 rounded-lg bg-crimsonSoft text-crimson text-xs font-bold">Save</button>` : ''}
           </div>
           <textarea id="notesBox" ${u.Edit_Access ? '' : 'readonly'} rows="2" class="w-full px-3 py-2 text-xs border border-stone-200 rounded-xl bg-ivory focus:outline-none focus:border-crimson">${p.Notes || ''}</textarea>
         </div>
@@ -646,7 +637,7 @@
     `;
 
     if (!pTasks.length) {
-      html += `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">No tasks in this project yet.</div>`;
+      html += `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">No tasks yet.</div>`;
     } else {
       pTasks.forEach(t => html += renderCollaborativeTaskCard(t, u));
     }
@@ -655,35 +646,29 @@
     el.innerHTML = html;
   }
 
-  // 2. BY DATE TAB (Chronological Date-Wise Schedule with Team Comments & Agreement)
   function renderDateTimelineTab(el) {
     const d = STATE.data, u = d.user;
     const sorted = [...d.tasks].sort((a, b) => String(a.Due_Date || '9999-12-31').localeCompare(String(b.Due_Date || '9999-12-31')));
 
     let html = `
       <div class="flex items-center justify-between mb-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-stone-900">By Date Schedule</h2>
-          <p class="text-xs text-stone-500">Date-wise plan so everyone sees what happens on which date</p>
-        </div>
-        ${u.Edit_Access ? `<button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow-sm">+ Add Item</button>` : ''}
+        <h2 class="text-lg font-extrabold text-stone-900">By Date</h2>
+        ${u.Edit_Access ? `<button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow-sm">+ Item</button>` : ''}
       </div>
     `;
 
     if (u.Role === 'Admin') {
       const names = [...new Set(d.users.map(x => x.Name))];
       html += `<div class="flex gap-1.5 overflow-x-auto pb-2 mb-2">
-        <button onclick="STATE.personFilter='ALL';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.personFilter==='ALL'?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">All Members</button>
+        <button onclick="STATE.personFilter='ALL';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.personFilter==='ALL'?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">All</button>
         ${names.map(n => `<button onclick="STATE.personFilter='${n}';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.personFilter===n?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">${n.split(' ')[0]}</button>`).join('')}
       </div>`;
     }
 
     const filtered = STATE.personFilter === 'ALL' ? sorted : sorted.filter(t => t.Assigned_To === STATE.personFilter);
-
-    // Group by Date
     const grouped = {};
     filtered.forEach(t => {
-      const dt = String(t.Due_Date || '').slice(0, 10) || 'Date To Be Decided';
+      const dt = String(t.Due_Date || '').slice(0, 10) || 'TBD';
       if (!grouped[dt]) grouped[dt] = [];
       grouped[dt].push(t);
     });
@@ -704,28 +689,24 @@
     el.innerHTML = html;
   }
 
-  // 3. AGREED SCHEDULE TAB (Final Agreed Items Report + Print/Share)
   function renderAgreedScheduleTab(el) {
-    const d = STATE.data, u = d.user;
+    const d = STATE.data;
     const agreedList = d.tasks
       .filter(t => t.Agreement === 'Agreed')
       .sort((a, b) => String(a.Due_Date || '9999-12-31').localeCompare(String(b.Due_Date || '9999-12-31')));
 
-    const proposedCount = d.tasks.filter(t => t.Agreement !== 'Agreed').length;
-
     let html = `
       <div class="bg-gradient-to-r from-crimsonSoft to-amber-50 border border-rose-200 rounded-2xl p-4 mb-3 flex items-center justify-between gap-3">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-crimson">Final Consensus Report</div>
-          <div class="text-lg font-extrabold text-stone-900 mt-0.5">${agreedList.length} Agreed Items</div>
-          <div class="text-xs text-stone-600">${proposedCount} still under team review/discussion</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-crimson">Agreed Schedule</div>
+          <div class="text-lg font-extrabold text-stone-900 mt-0.5">${agreedList.length} Finalized</div>
         </div>
         <button onclick="printReport()" class="no-print px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow">📄 Print / PDF</button>
       </div>
     `;
 
     if (!agreedList.length) {
-      html += `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">No items marked <strong>Agreed</strong> yet. Review tasks in <strong>Projects</strong> or <strong>By Date</strong> and tap <strong>✓ Agree</strong>.</div>`;
+      html += `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">No items marked Agreed yet.</div>`;
     } else {
       html += `<div class="space-y-2.5">`;
       agreedList.forEach(t => {
@@ -734,10 +715,10 @@
           <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">📅 ${dt}</span>
-              <span class="text-[11px] font-bold text-stone-400">${t.Project_ID} • ${t.Task_ID}</span>
+              <span class="text-[11px] font-bold text-stone-400">${t.Project_ID}</span>
             </div>
             <div class="text-sm font-bold text-stone-900 mt-2">${t.Title}</div>
-            <div class="text-xs text-stone-500 mt-1">👤 Lead: <strong>${t.Assigned_To}</strong> ${t.External_Helper ? '• Helper: ' + t.External_Helper : ''}</div>
+            <div class="text-xs text-stone-500 mt-1">👤 ${t.Assigned_To} ${t.External_Helper ? '• ' + t.External_Helper : ''}</div>
             ${t.Comments ? `<div class="mt-2 text-xs bg-stone-50 border border-stone-100 rounded-xl p-2 text-stone-700">💬 ${t.Comments}</div>` : ''}
           </div>
         `;
@@ -748,12 +729,11 @@
     el.innerHTML = html;
   }
 
-  // Reusable Collaborative Task Card (with Comments & Agreement Controls)
   function renderCollaborativeTaskCard(t, u) {
     const isAgreed = t.Agreement === 'Agreed';
     const isDone = t.Status === 'Done';
-    const who = t.External_Helper ? `${t.External_Helper} (Lead: ${t.Assigned_To})` : t.Assigned_To;
-    const waText = encodeURIComponent(`Vivah 2026 (${String(t.Due_Date || '').slice(0,10) || 'TBD'}): *${t.Title}* | Agreement: ${t.Agreement || 'Proposed'} | Lead: ${who}`);
+    const who = t.External_Helper ? `${t.External_Helper} (${t.Assigned_To})` : t.Assigned_To;
+    const waText = encodeURIComponent(`Vivah 2026 (${String(t.Due_Date || '').slice(0,10) || 'TBD'}): *${t.Title}* | ${t.Agreement || 'Proposed'} | ${who}`);
 
     return `
       <div class="bg-white border border-stone-200 rounded-2xl p-3.5 shadow-sm">
@@ -772,17 +752,14 @@
 
         ${t.Notes ? `<div class="mt-2 text-xs text-stone-600 bg-ivory px-2.5 py-1.5 rounded-lg">📌 ${t.Notes}</div>` : ''}
 
-        <!-- Team Comments Thread -->
         <div class="mt-2.5 bg-stone-50 border border-stone-100 rounded-xl p-2.5">
-          <div class="text-[11px] font-bold text-stone-600 mb-1">💬 Team Comments & Opinions</div>
-          <div class="text-xs text-stone-700 leading-relaxed mb-2">${t.Comments ? t.Comments : '<span class="text-stone-400">No comments yet. Share opinion on date or plan.</span>'}</div>
+          <div class="text-xs text-stone-700 leading-relaxed mb-2">${t.Comments ? '💬 ' + t.Comments : '<span class="text-stone-400">No comments yet</span>'}</div>
           <div class="flex gap-1.5">
-            <input id="cmt_${t.Task_ID}" placeholder="Write comment / opinion..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') submitComment('${t.Task_ID}')" />
+            <input id="cmt_${t.Task_ID}" placeholder="Add comment..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') submitComment('${t.Task_ID}')" />
             <button onclick="submitComment('${t.Task_ID}')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold">Post</button>
           </div>
         </div>
 
-        <!-- Action Buttons -->
         <div class="mt-2.5 pt-2 border-t border-stone-100 flex flex-wrap items-center gap-1.5">
           <button onclick="toggleAgreement('${t.Task_ID}', '${isAgreed ? 'Proposed' : 'Agreed'}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${isAgreed ? 'bg-emerald-100 text-emerald-800' : 'bg-crimson text-white'}">
             ${isAgreed ? '✓ Agreed' : '👍 Agree'}
@@ -795,21 +772,18 @@
     `;
   }
 
-  // 4. INVITATIONS TAB
   function renderInvitesTab(el) {
     const d = STATE.data, u = d.user;
     const delivered = d.invitations.filter(i => i.Status === 'Delivered').length;
     const total = d.invitations.length;
 
     let html = `
-      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm mb-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-[11px] font-bold text-crimson uppercase">Invitations Checklist</div>
-            <div class="text-lg font-extrabold text-stone-900">${delivered} / ${total} Delivered</div>
-          </div>
-          ${u.Edit_Access ? `<button onclick="openAddInviteModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold">+ Add Guest</button>` : ''}
+      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm mb-3 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold text-crimson uppercase">Invitations</div>
+          <div class="text-lg font-extrabold text-stone-900">${delivered} / ${total} Delivered</div>
         </div>
+        ${u.Edit_Access ? `<button onclick="openAddInviteModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold">+ Guest</button>` : ''}
       </div>
       <div class="flex gap-1.5 overflow-x-auto pb-2 mb-2">
         ${['ALL', 'Center', 'North', 'West', 'East', 'South', 'Outstation'].map(dir =>
@@ -838,24 +812,23 @@
     el.innerHTML = html;
   }
 
-  // 5. AI HELPER TAB
   function renderAiTab(el) {
     const u = STATE.data.user;
     if (u.AI_Limit <= 0 && u.Role !== 'Admin') {
-      el.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">🔒 AI Assistant disabled for this account.</div>`;
+      el.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">🔒 AI Assistant disabled.</div>`;
       return;
     }
     el.innerHTML = `
       <div class="bg-white border border-stone-200 rounded-2xl p-3.5 mb-3 flex items-center justify-between">
         <span class="text-sm font-extrabold text-crimson">✨ AI Helper</span>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-goldSoft text-gold">Limit: ${u.AI_Limit}/day</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-goldSoft text-gold">${u.AI_Limit}/day</span>
       </div>
       <div class="space-y-2.5 max-h-[55vh] overflow-y-auto mb-3">
         <div class="bg-white border border-stone-200 rounded-2xl p-3 text-xs text-stone-700 max-w-[88%]">
-          Namaste ${u.Name.split(' ')[0]}! Ask about dates, agreed tasks, comments, or invitations.
+          Namaste ${u.Name.split(' ')[0]}! Ask about dates, tasks, comments, or invitations.
         </div>
         ${STATE.chat.map(m => {
-          if (m.loading) return `<div class="bg-white border border-stone-200 rounded-2xl p-3 text-xs text-stone-500 inline-flex items-center gap-2"><span class="spinner-sm"></span><span>Checking sheet...</span></div>`;
+          if (m.loading) return `<div class="bg-white border border-stone-200 rounded-2xl p-3 text-xs text-stone-500 inline-flex items-center gap-2"><span class="spinner-sm"></span><span>Checking...</span></div>`;
           const cls = m.role === 'user' ? 'bg-crimson text-white ml-auto' : 'bg-white border border-stone-200 text-stone-800';
           return `<div class="${cls} rounded-2xl p-3 text-xs leading-relaxed max-w-[88%]">${m.text.replace(/
 /g, '<br/>')}</div>`;
@@ -868,7 +841,6 @@
     `;
   }
 
-  // 6. MONEY LEDGER TAB
   function renderFinanceTab(el) {
     const list = STATE.data.money || [];
     el.innerHTML = `
@@ -884,14 +856,13 @@
               <span class="text-emerald-700">${inr(m.Amount)}</span>
             </div>
             <div class="text-xs text-stone-500 mt-1">${m.Project_ID} • ${m.Type} (${m.Mode}) • ${String(m.Date || '').slice(0, 10)} • ${m.Paid_By}</div>
-            ${m.Receipt_URL ? `<a href="${m.Receipt_URL}" target="_blank" class="mt-2 inline-block px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-crimson">🧾 View Receipt</a>` : ''}
+            ${m.Receipt_URL ? `<a href="${m.Receipt_URL}" target="_blank" class="mt-2 inline-block px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-crimson">🧾 Receipt</a>` : ''}
           </div>
         `).join('')}
       </div>
     `;
   }
 
-  // 7. USERS & ACCESS TAB
   function renderUsersTab(el) {
     const users = STATE.data.users || [];
     el.innerHTML = `
@@ -914,14 +885,13 @@
               <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="fa_${u.Email}" ${u.Finance_Access?'checked':''}/> Finance</label>
               <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="ea_${u.Email}" ${u.Edit_Access?'checked':''}/> Edit</label>
             </div>
-            <button onclick="saveUser('${u.Email}')" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold">Save Access</button>
+            <button onclick="saveUser('${u.Email}')" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold">Save</button>
           </div>
         `).join('')}
       </div>
     `;
   }
 
-  // 8. LOGS TAB
   function renderLogsTab(el) {
     const logs = STATE.data.logs || [];
     el.innerHTML = `
@@ -937,7 +907,6 @@
     `;
   }
 
-  // MUTATIONS & MODALS
   function submitComment(taskId) {
     const inp = document.getElementById('cmt_' + taskId);
     const text = (inp.value || '').trim();
@@ -979,14 +948,14 @@
 
   function openTaskModal(defaultPrj = 'PRJ-01') {
     showModal(`
-      <h3 class="text-base font-extrabold text-crimson mb-3">Add Task / Date Item</h3>
+      <h3 class="text-base font-extrabold text-crimson mb-3">Add Item</h3>
       <select id="mPrj" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===defaultPrj?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
-      <input id="mTitle" placeholder="Task / event title" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="mTitle" placeholder="Title" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
       <select id="mWho" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.users.map(u => `<option value="${u.Name}">${u.Name}</option>`).join('')}</select>
-      <input id="mExt" placeholder="External helper name (optional)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="mExt" placeholder="External helper (optional)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
       <input id="mDate" type="date" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
       <textarea id="mNotes" rows="2" placeholder="Notes..." class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3"></textarea>
-      <button onclick="submitTask()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save Item</button>
+      <button onclick="submitTask()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save</button>
     `);
   }
 
@@ -1049,7 +1018,7 @@
       <input id="pD" type="date" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
       <input id="pB" type="number" placeholder="Budget (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
       <input id="pDl" type="number" placeholder="Finalized Deal (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3" />
-      <button onclick="submitNewProject()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Create Project</button>
+      <button onclick="submitNewProject()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Create</button>
     `);
   }
 
@@ -1067,14 +1036,14 @@
 
   function openMoneyModal(pid) {
     showModal(`
-      <h3 class="text-base font-extrabold text-crimson mb-3">Record Payment / Deal</h3>
+      <h3 class="text-base font-extrabold text-crimson mb-3">Record Entry</h3>
       <select id="mPrj" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
-      <select id="mType" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option value="Paid">Payment Given (Paid)</option><option value="Deal">Deal Finalized</option></select>
+      <select id="mType" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option value="Paid">Paid</option><option value="Deal">Deal</option></select>
       <input id="mVen" placeholder="Vendor Name" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
       <input id="mAmt" type="number" placeholder="Amount (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
       <select id="mMod" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select>
       <input id="mFile" type="file" accept="image/*,application/pdf" class="w-full text-xs mb-3" />
-      <button onclick="submitMoney()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save Entry</button>
+      <button onclick="submitMoney()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save</button>
     `);
   }
 
@@ -1089,7 +1058,7 @@
     };
     if (!entry.Vendor || !entry.Amount) return;
     if (f) {
-      setGlobalLoading(true, 'Uploading receipt...');
+      setGlobalLoading(true, 'Uploading...');
       const r = new FileReader();
       r.onload = e => { entry.receiptBase64 = e.target.result; entry.receiptMimeType = f.type; closeModal(); sendOrQueue({ action: 'saveMoney', entry }, null, true); };
       r.readAsDataURL(f);
@@ -1103,7 +1072,7 @@
       <input id="iA" placeholder="Village / City" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
       <select id="iD" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option>Center</option><option>North</option><option>West</option><option>East</option><option>South</option><option>Outstation</option></select>
       <input id="iC" type="number" value="1" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3" />
-      <button onclick="submitInvite()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Add Guest</button>
+      <button onclick="submitInvite()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Add</button>
     `);
   }
 
@@ -1134,7 +1103,7 @@
     showModal(`
       <h3 class="text-base font-extrabold text-crimson mb-3">Set 4-Digit PIN</h3>
       <input id="pBox" maxlength="4" inputmode="numeric" placeholder="4 digits" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3" />
-      <button onclick="savePin()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save PIN</button>
+      <button onclick="savePin()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save</button>
     `);
   }
 
@@ -1165,7 +1134,7 @@
   function printReport() { closeAllMenus(); window.print(); }
   async function backupNow() {
     closeAllMenus();
-    setGlobalLoading(true, 'Creating Drive backup...');
+    setGlobalLoading(true, 'Creating backup...');
     const r = await api({ action: 'backupNow' });
     setGlobalLoading(false);
     alert(r.status === 'ok' ? 'Backup saved: ' + r.result.name : r.message);
