@@ -47,7 +47,7 @@
 <div id="pendingScreen" class="hidden fixed inset-0 z-40 bg-ivory flex items-center justify-center p-5">
   <div class="bg-white border border-stone-200 rounded-3xl p-7 w-full max-w-sm shadow-lg text-center flex flex-col items-center">
     <div id="icoPendingLock" class="mb-2"></div>
-    <h2 class="text-lg font-extrabold text-crimson mb-1.5">स्वीकृति लंबित है</h2>
+    <h2 class="text-lg font-extrabold text-crimson mb-1.5">मंजूरी बाकी है</h2>
     <p id="pendingText" class="text-xs text-stone-500 leading-relaxed mb-5"></p>
     <button onclick="logoutUser()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50">अकाउंट बदलें</button>
   </div>
@@ -83,15 +83,23 @@
       </div>
 
       <div id="lblMenu" class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mb-1.5">मेन्यू</div>
+      <button data-nav="home" onclick="openNav('home')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavHome"></span><span id="txtNavHome">होम</span></button>
       <button data-nav="projects" onclick="openNav('projects')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavProjects"></span><span id="txtNavProjects">प्रोजेक्ट्स</span></button>
+      <button data-nav="pending_plan" onclick="openNav('pending_plan')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span class="flex items-center gap-2.5"><span id="icoNavPendingPlan"></span><span id="txtNavPendingPlan">बाकी प्लानिंग</span></span>
+        <span id="cntPendingPlan" class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-extrabold">0</span>
+      </button>
+      <button data-nav="approved_plan" onclick="openNav('approved_plan')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span class="flex items-center gap-2.5"><span id="icoNavApprovedPlan"></span><span id="txtNavApprovedPlan">पक्की प्लानिंग</span></span>
+        <span id="cntApprovedPlan" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">0</span>
+      </button>
       <button data-nav="timeline" onclick="openNav('timeline')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavTimeline"></span><span id="txtNavTimeline">तारीख अनुसार</span></button>
-      <button data-nav="agreed" onclick="openNav('agreed')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavAgreed"></span><span id="txtNavAgreed">सहमति सूची</span></button>
       <button data-nav="invites" onclick="openNav('invites')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavInvites"></span><span id="txtNavInvites">निमंत्रण</span></button>
 
-      <div id="lblAdmin" class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mt-3 mb-1.5">हिसाब और एडमिन</div>
+      <div id="lblAdmin" class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mt-3 mb-1.5">हिसाब और रिकॉर्ड</div>
       <button id="navFinanceDrawer" data-nav="finance" onclick="openNav('finance')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavFinance"></span><span id="txtNavFinance">पैसों का हिसाब</span></button>
       <button id="navUsersDrawer" data-nav="users" onclick="openNav('users')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavUsers"></span><span id="txtNavUsers">सदस्य और अनुमति</span></button>
-      <button id="navLogsDrawer" data-nav="logs" onclick="openNav('logs')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavLogs"></span><span id="txtNavLogs">मेरी गतिविधि</span></button>
+      <button data-nav="logs" onclick="openNav('logs')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavLogs"></span><span id="txtNavLogs">गतिविधि</span></button>
       <button onclick="printReport()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 mb-1 text-left"><span id="icoNavPrint"></span><span id="txtNavPrint">रिपोर्ट प्रिंट</span></button>
       <button id="navBackupDrawer" onclick="backupNow()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 text-left"><span id="icoNavBackup"></span><span id="txtNavBackup">ड्राइव बैकअप</span></button>
     </div>
@@ -142,10 +150,17 @@
 
     <main id="mainView" class="w-full max-w-4xl mx-auto px-4 py-4 flex-1"></main>
 
+    <!-- PHONE BOTTOM TAB WITH PENDING (RED) & APPROVED (GREEN) COUNTS -->
     <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-4 px-1 py-1.5">
-      <button data-tab="projects" onclick="openNav('projects')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabProjects"></span><span id="txtTabProjects">प्रोजेक्ट्स</span></button>
-      <button data-tab="timeline" onclick="openNav('timeline')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabTimeline"></span><span id="txtTabTimeline">तारीख अनुसार</span></button>
-      <button data-tab="agreed" onclick="openNav('agreed')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabAgreed"></span><span id="txtTabAgreed">सहमति सूची</span></button>
+      <button data-tab="home" onclick="openNav('home')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabHome"></span><span id="txtTabHome">होम</span></button>
+      <button data-tab="pending_plan" onclick="openNav('pending_plan')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500">
+        <span class="inline-flex items-center gap-1 text-red-600 font-extrabold"><span id="icoTabPending"></span><span id="cntTabPending">0</span></span>
+        <span id="txtTabPending">बाकी</span>
+      </button>
+      <button data-tab="approved_plan" onclick="openNav('approved_plan')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500">
+        <span class="inline-flex items-center gap-1 text-emerald-700 font-extrabold"><span id="icoTabApproved"></span><span id="cntTabApproved">0</span></span>
+        <span id="txtTabApproved">पक्का</span>
+      </button>
       <button data-tab="invites" onclick="openNav('invites')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabInvites"></span><span id="txtTabInvites">निमंत्रण</span></button>
     </nav>
   </div>
