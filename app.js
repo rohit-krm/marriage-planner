@@ -1,11 +1,11 @@
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
 const VERIFIED_CLIENT_ID = '31856310794-bs4ujmvpgbgkqmmvmruulodvlh4g10e3.apps.googleusercontent.com';
 
-const CACHE_KEY = 'vivah_v14_cache';
-const QUEUE_KEY = 'vivah_v14_queue';
-const TOKEN_KEY = 'vivah_v14_token';
-const SESSION_KEY = 'vivah_v14_session';
-const PLANNING_ACCESS_KEY = 'vivah_v14_planning_emails';
+const CACHE_KEY = 'vivah_v15_cache';
+const QUEUE_KEY = 'vivah_v15_queue';
+const TOKEN_KEY = 'vivah_v15_token';
+const SESSION_KEY = 'vivah_v15_session';
+const PLANNING_ACCESS_KEY = 'vivah_v15_planning_emails';
 
 let STATE = {
   idToken: localStorage.getItem(TOKEN_KEY) || '',
@@ -70,25 +70,17 @@ function formatDateTimeAmPm(val) {
   return `${dd}/${mm}/${yyyy}, ${String(hours).padStart(2, '0')}:${mins} ${ampm}`;
 }
 
-function getPlanningEmails() {
-  try {
-    return JSON.parse(localStorage.getItem(PLANNING_ACCESS_KEY) || '[]').map(e => e.toLowerCase());
-  } catch (e) {
-    return [];
-  }
-}
-
-function hasPlanningOnlyAccess(u) {
-  if (!u || u.Role === 'Admin') return false;
-  return getPlanningEmails().includes(String(u.Email || '').toLowerCase());
-}
-
-function isPlanningRoute() {
-  const path = window.location.pathname.toLowerCase();
-  const hash = window.location.hash.toLowerCase();
-  const u = STATE.data && STATE.data.user ? STATE.data.user : STATE.sessionUser;
-  if (hasPlanningOnlyAccess(u)) return true;
-  return path.endsWith('/planning') || hash.includes('planning');
+function formatShortCommentDateTime(rawStamp) {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const d = rawStamp ? new Date(rawStamp) : new Date();
+  const valid = !isNaN(d.getTime()) ? d : new Date();
+  const day = String(valid.getDate()).padStart(2, '0');
+  const mon = months[valid.getMonth()];
+  let hours = valid.getHours();
+  const mins = String(valid.getMinutes()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  return `${day} ${mon}, ${String(hours).padStart(2, '0')}:${mins} ${ampm}`;
 }
 
 (function checkRedirectHash() {
@@ -105,6 +97,8 @@ function isPlanningRoute() {
 
 window.onload = () => {
   if (typeof hydrateStaticIcons === 'function') hydrateStaticIcons();
+  if (typeof syncRouteFromLocation === 'function') syncRouteFromLocation();
+
   const cached = localStorage.getItem(CACHE_KEY);
   if (cached && (STATE.idToken || STATE.sessionUser)) {
     STATE.data = JSON.parse(cached);
@@ -242,7 +236,7 @@ function bootUI(checkPin) {
   document.getElementById('profRole').innerText = `${u.Role} • ${u.Email}`;
 
   const planningOnly = hasPlanningOnlyAccess(u);
-  const restrictedPlanningView = isPlanningRoute() && !planningOnly;
+  if (planningOnly) STATE.nav = 'planning';
 
   document.getElementById('leftDrawer').classList.toggle('hidden', planningOnly);
   document.querySelectorAll('nav.bottom-nav, nav.md\\:hidden').forEach(n => n.classList.toggle('hidden', planningOnly));
@@ -253,7 +247,7 @@ function bootUI(checkPin) {
   document.getElementById('navBackupDrawer').classList.toggle('hidden', u.Role !== 'Admin');
 
   const menuBtn = document.querySelector('header button[onclick*="toggleDrawer"]');
-  if (menuBtn) menuBtn.classList.toggle('hidden', planningOnly || restrictedPlanningView);
+  if (menuBtn) menuBtn.classList.toggle('hidden', planningOnly);
 
   updateSyncBadge();
   render();
@@ -275,11 +269,12 @@ function adjustScale(d) {
   document.documentElement.style.setProperty('--scale', STATE.scale);
 }
 
-function executeServerAction(payload, optimistic, loadingMsg = 'Saving...') {
+function executeServerAction(payload, optimistic, loadingMsg = 'Syncing...') {
   if (STATE.busy) return;
   if (optimistic) optimistic();
   localStorage.setItem(CACHE_KEY, JSON.stringify(STATE.data));
   render();
+
   if (!navigator.onLine) {
     const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
     q.push(payload);
@@ -287,31 +282,23 @@ function executeServerAction(payload, optimistic, loadingMsg = 'Saving...') {
     updateSyncBadge();
     return;
   }
-  STATE.busy = true;
-  setGlobalLoading(true, loadingMsg);
+
   setSyncingState(true);
   api(payload).then(r => {
-    setGlobalLoading(false);
     setSyncingState(false);
-    STATE.busy = false;
-    if (r.status === 'ok') refreshFromServer(false, false);
-    else alert(r.message || 'Action failed');
+    if (r.status !== 'ok') alert(r.message || 'Sync error');
   }).catch(() => {
-    setGlobalLoading(false);
     setSyncingState(false);
-    STATE.busy = false;
   });
 }
 
 async function syncOfflineQueue() {
   const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
   if (!q.length || !navigator.onLine || STATE.busy) return;
-  STATE.busy = true;
   setSyncingState(true);
   const r = await api({ action: 'batchSync', queue: q });
   setSyncingState(false);
-  STATE.busy = false;
-  if (r.status === 'ok') { localStorage.removeItem(QUEUE_KEY); updateSyncBadge(); refreshFromServer(false, false); }
+  if (r.status === 'ok') { localStorage.removeItem(QUEUE_KEY); updateSyncBadge(); }
 }
 
 function updateSyncBadge() {
@@ -349,13 +336,13 @@ function closeAllMenus() {
   document.getElementById('drawerOverlay').classList.add('hidden');
   document.getElementById('profileMenu').classList.add('hidden');
 }
-function openNav(navKey) { STATE.nav = navKey; STATE.selectedProjectId = null; closeAllMenus(); render(); }
-function openPlanningPage() {
+function openNav(navKey) {
+  if (typeof pushRoutePath === 'function') pushRoutePath(navKey);
+  else { STATE.nav = navKey; STATE.selectedProjectId = null; }
   closeAllMenus();
-  STATE.selectedProjectId = null;
-  STATE.nav = 'planning';
   render();
 }
+function openPlanningPage() { openNav('planning'); }
 
 function inr(n) { return (n === null || n === undefined) ? '—' : '₹' + Number(n).toLocaleString('en-IN'); }
 
@@ -402,7 +389,7 @@ function renderPlanningPage(el, lockedPlanningUser) {
       ${!lockedPlanningUser ? `
         <div class="flex items-center gap-2">
           <button onclick="navigator.clipboard && navigator.clipboard.writeText('${shareUrl}')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-50 cursor-pointer">${shareUrl}</button>
-          <button onclick="STATE.nav='projects';render()" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">Main Panel</button>
+          <button onclick="openNav('projects')" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">Main Panel</button>
         </div>
       ` : ''}
     </div>
@@ -556,45 +543,117 @@ function renderAgreedScheduleTab(el) {
     html += `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">No items marked Agreed yet.</div>`;
   } else {
     html += `<div class="space-y-2.5">` + agreedList.map(t => `
-      <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+      <div onclick="openTaskDetailModal('${t.Task_ID}')" class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm cursor-pointer">
         <div class="flex items-center justify-between gap-2">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 inline-flex items-center gap-1">${ICONS.calendar}<span>${formatDateOnly(t.Due_Date)}</span></span>
           <span class="text-[11px] font-bold text-stone-400">${t.Project_ID}</span>
         </div>
         <div class="text-sm font-bold text-stone-900 mt-2">${t.Title}</div>
         <div class="text-xs text-stone-500 mt-1 inline-flex items-center gap-1">${ICONS.user}<span>${t.Assigned_To} ${t.External_Helper ? '• ' + t.External_Helper : ''}</span></div>
-        ${t.Comments ? renderCommentAvatars(t.Comments) : ''}
+        ${t.Comments ? `<div class="mt-2">${renderSingleCommentPreview(t.Comments, t.Task_ID)}</div>` : ''}
       </div>
     `).join('') + `</div>`;
   }
   el.innerHTML = html;
 }
 
-function renderCommentAvatars(commentsStr) {
-  if (!commentsStr) return `<div class="text-xs text-stone-400">No comments yet</div>`;
-  const parts = String(commentsStr).split('|').map(s => s.trim()).filter(Boolean);
-  return `<div class="space-y-1.5">` + parts.map(part => {
-    const match = part.match(/^\[([^\]]+)\]:\s*(.*)$/);
-    const author = match ? match[1].trim() : 'Member';
-    const body = match ? match[2].trim() : part;
-    const initial = author.charAt(0).toUpperCase() || 'M';
-    const matchedUser = (STATE.data && STATE.data.users)
-      ? STATE.data.users.find(u => String(u.Name || '').toLowerCase().startsWith(author.toLowerCase()))
-      : null;
-    const avatarHtml = (matchedUser && matchedUser.picture)
-      ? `<img src="${matchedUser.picture}" class="w-6 h-6 rounded-full object-cover border border-gold shrink-0" alt="${author}" />`
-      : `<span class="w-6 h-6 rounded-full bg-crimsonSoft text-crimson border border-rose-200 text-[11px] font-extrabold flex items-center justify-center shrink-0">${initial}</span>`;
+function parseCommentList(commentsStr) {
+  if (!commentsStr) return [];
+  return String(commentsStr).split('|').map(s => s.trim()).filter(Boolean).map(part => {
+    const m1 = part.match(/^\[([^\]]+)\s*@\s*([^\]]+)\]:\s*(.*)$/);
+    if (m1) return { author: m1[1].trim(), time: m1[2].trim(), body: m1[3].trim() };
+    const m2 = part.match(/^\[([^\]]+)\]:\s*(.*)$/);
+    if (m2) return { author: m2[1].trim(), time: formatShortCommentDateTime(), body: m2[2].trim() };
+    return { author: 'Member', time: formatShortCommentDateTime(), body: part };
+  });
+}
 
-    return `
-      <div class="flex items-start gap-2 bg-white border border-stone-100 rounded-xl px-2.5 py-1.5">
-        ${avatarHtml}
+function renderSingleCommentPreview(commentsStr, taskId) {
+  const list = parseCommentList(commentsStr);
+  if (!list.length) return `<div class="text-[11px] text-stone-400">No comments yet</div>`;
+  const latest = list[list.length - 1];
+  const initial = latest.author.charAt(0).toUpperCase() || 'M';
+  const extraCount = list.length > 1 ? ` (+${list.length - 1} more)` : '';
+
+  return `
+    <div onclick="event.stopPropagation(); openTaskDetailModal('${taskId}')" class="flex items-start justify-between gap-2 bg-white border border-stone-200/90 hover:border-crimson/40 rounded-xl px-2.5 py-2 cursor-pointer transition">
+      <div class="flex items-start gap-2 min-w-0">
+        <span class="w-5 h-5 rounded-full bg-crimsonSoft text-crimson text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${initial}</span>
         <div class="min-w-0 text-xs">
-          <span class="font-bold text-stone-900">${author}</span>
-          <span class="text-stone-700 ml-1">${body}</span>
+          <span class="font-bold text-stone-900">${latest.author}</span>
+          <span class="text-stone-700 ml-1">${latest.body}</span>
+          ${extraCount ? `<span class="text-[10px] font-semibold text-crimson ml-1">${extraCount}</span>` : ''}
         </div>
       </div>
-    `;
-  }).join('') + `</div>`;
+      <span class="text-[10px] text-stone-400 whitespace-nowrap shrink-0">${latest.time}</span>
+    </div>
+  `;
+}
+
+function openTaskDetailModal(taskId) {
+  const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
+  if (!t) return;
+  const u = STATE.data.user;
+  const allComments = parseCommentList(t.Comments);
+
+  const commentsHtml = allComments.length
+    ? allComments.map(c => {
+        const init = c.author.charAt(0).toUpperCase() || 'M';
+        return `
+          <div class="flex items-start justify-between gap-2 bg-stone-50 border border-stone-100 rounded-xl p-2.5">
+            <div class="flex items-start gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-crimsonSoft text-crimson text-xs font-extrabold flex items-center justify-center shrink-0">${init}</span>
+              <div class="text-xs min-w-0">
+                <div class="font-bold text-stone-900">${c.author}</div>
+                <div class="text-stone-700 mt-0.5">${c.body}</div>
+              </div>
+            </div>
+            <span class="text-[10px] text-stone-400 whitespace-nowrap shrink-0">${c.time}</span>
+          </div>
+        `;
+      }).join('')
+    : `<div class="text-xs text-stone-400 py-2">No comments yet.</div>`;
+
+  showModal(`
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <span class="text-[11px] font-extrabold text-crimson uppercase">${t.Project_ID} • ${t.Task_ID}</span>
+      ${agreementBadge(t.Agreement)}
+    </div>
+    <h3 class="text-base font-extrabold text-stone-900 mb-1">${t.Title}</h3>
+    <div class="text-xs text-stone-500 mb-3">Date: <strong>${formatDateOnly(t.Due_Date)}</strong> • Lead: <strong>${t.Assigned_To}</strong> ${t.External_Helper ? '• Helper: ' + t.External_Helper : ''}</div>
+    ${t.Notes ? `<div class="text-xs bg-ivory border border-stone-200/70 rounded-xl p-2.5 text-stone-700 mb-3">${t.Notes}</div>` : ''}
+
+    <div class="text-xs font-bold text-stone-700 mb-1.5">All Comments (${allComments.length})</div>
+    <div class="space-y-2 max-h-48 overflow-y-auto no-scrollbar mb-3">${commentsHtml}</div>
+
+    <div class="flex gap-1.5 mb-3">
+      <input id="modalCmt_${t.Task_ID}" placeholder="Write comment..." class="flex-1 px-3 py-2 text-xs border border-stone-200 rounded-xl focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') submitModalComment('${t.Task_ID}')" />
+      <button onclick="submitModalComment('${t.Task_ID}')" class="px-3.5 py-2 rounded-xl bg-stone-800 text-white text-xs font-bold cursor-pointer">Post</button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+      <button onclick="closeModal(); promptAgreementChange('${t.Task_ID}', 'Agreed')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold cursor-pointer">Agree</button>
+      <button onclick="closeModal(); promptAgreementChange('${t.Task_ID}', 'Disagreed')" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer">Disagree</button>
+      ${u.Edit_Access ? `<button onclick="closeModal(); openEditTaskModal('${t.Task_ID}')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-bold text-stone-700 cursor-pointer">Edit</button>` : ''}
+      <button onclick="closeModal()" class="ml-auto px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 cursor-pointer">Close</button>
+    </div>
+  `);
+}
+
+function submitModalComment(taskId) {
+  const inp = document.getElementById('modalCmt_' + taskId);
+  const text = (inp && inp.value || '').trim();
+  if (!text) return;
+  const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
+  const first = (STATE.data.user.Name || 'Member').split(' ')[0];
+  const stamp = formatShortCommentDateTime();
+  const entry = `[${first} @ ${stamp}]: ${text}`;
+  executeServerAction(
+    { action: 'addTaskComment', taskId, commentText: text },
+    () => { t.Comments = t.Comments ? `${t.Comments} | ${entry}` : entry; },
+    'Posting comment...'
+  );
+  openTaskDetailModal(taskId);
 }
 
 function renderCollaborativeTaskCard(t, u) {
@@ -605,7 +664,7 @@ function renderCollaborativeTaskCard(t, u) {
   const waText = encodeURIComponent(`Vivah 2026 (${formatDateOnly(t.Due_Date)}): *${t.Title}* | ${t.Agreement || 'Proposed'} | ${who}`);
 
   return `
-    <div class="bg-white border border-stone-200 rounded-2xl p-3.5 shadow-sm">
+    <div onclick="openTaskDetailModal('${t.Task_ID}')" class="bg-white border border-stone-200 hover:border-crimson/40 rounded-2xl p-3.5 shadow-sm cursor-pointer transition">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <div class="text-sm font-bold text-stone-900 ${isDone ? 'line-through text-stone-400' : ''}">${t.Title}</div>
@@ -625,16 +684,15 @@ function renderCollaborativeTaskCard(t, u) {
 
       ${t.Notes ? `<div class="mt-2 text-xs text-stone-600 bg-ivory px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">${ICONS.pin}<span>${t.Notes}</span></div>` : ''}
 
-      <div class="mt-2.5 bg-stone-50 border border-stone-100 rounded-xl p-2.5">
-        <div class="text-[11px] font-bold text-stone-500 mb-1.5 flex items-center gap-1">${ICONS.comment}<span>Comments</span></div>
-        <div class="mb-2">${renderCommentAvatars(t.Comments)}</div>
+      <div class="mt-2.5 bg-stone-50 border border-stone-100 rounded-xl p-2.5" onclick="event.stopPropagation()">
+        <div class="mb-2">${renderSingleCommentPreview(t.Comments, t.Task_ID)}</div>
         <div class="flex gap-1.5">
           <input id="cmt_${t.Task_ID}" placeholder="Write your opinion..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') submitComment('${t.Task_ID}')" />
           <button onclick="submitComment('${t.Task_ID}')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold cursor-pointer">Post</button>
         </div>
       </div>
 
-      <div class="mt-2.5 pt-2 border-t border-stone-100 flex flex-wrap items-center gap-1.5">
+      <div class="mt-2.5 pt-2 border-t border-stone-100 flex flex-wrap items-center gap-1.5" onclick="event.stopPropagation()">
         <button onclick="promptAgreementChange('${t.Task_ID}', 'Agreed')" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${isAgreed ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'}">${ICONS.checkCircle}<span>Agree</span></button>
         <button onclick="promptAgreementChange('${t.Task_ID}', 'Disagreed')" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${isDisagreed ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'}"><span>Disagree</span></button>
         ${u.Edit_Access ? `<button onclick="toggleTaskDone('${t.Task_ID}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer">${isDone ? 'Reopen' : 'Done'}</button>` : ''}
@@ -746,7 +804,9 @@ function submitComment(taskId) {
   if (!text) return;
   const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
   const first = (STATE.data.user.Name || 'Member').split(' ')[0];
-  executeServerAction({ action: 'addTaskComment', taskId, commentText: text }, () => { t.Comments = t.Comments ? `${t.Comments} | [${first}]: ${text}` : `[${first}]: ${text}`; }, 'Posting comment...');
+  const stamp = formatShortCommentDateTime();
+  const entry = `[${first} @ ${stamp}]: ${text}`;
+  executeServerAction({ action: 'addTaskComment', taskId, commentText: text }, () => { t.Comments = t.Comments ? `${t.Comments} | ${entry}` : entry; }, 'Posting comment...');
 }
 function toggleAgreement(taskId, agreement) {
   const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
