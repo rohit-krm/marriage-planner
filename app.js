@@ -1,10 +1,10 @@
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
 const VERIFIED_CLIENT_ID = '31856310794-bs4ujmvpgbgkqmmvmruulodvlh4g10e3.apps.googleusercontent.com';
 
-const CACHE_KEY = 'vivah_v16_cache';
-const QUEUE_KEY = 'vivah_v16_queue';
-const TOKEN_KEY = 'vivah_v16_token';
-const SESSION_KEY = 'vivah_v16_session';
+const CACHE_KEY = 'vivah_v17_cache';
+const QUEUE_KEY = 'vivah_v17_queue';
+const TOKEN_KEY = 'vivah_v17_token';
+const SESSION_KEY = 'vivah_v17_session';
 
 let STATE = {
   idToken: localStorage.getItem(TOKEN_KEY) || '',
@@ -17,7 +17,6 @@ let STATE = {
   commentSort: 'NEWEST',
   lang: localStorage.getItem('vivah_lang_pref') || 'HI',
   scale: parseFloat(localStorage.getItem('vivah_scale') || '1'),
-  chat: [],
   busy: false
 };
 
@@ -35,9 +34,7 @@ function setGlobalLoading(show, text = 'लोड हो रहा है...') {
   document.getElementById('globalLoader').classList.toggle('hidden', !show);
 }
 
-// Silent background sync: updates badge subtly without jarring full-page spinners
 function setSyncingState(isSyncing) {
-  const b = document.getElementById('syncBadge');
   const r = document.getElementById('refreshBtn');
   if (isSyncing) {
     if (r) { r.disabled = true; r.innerHTML = `<span class="spinner-sm"></span>`; }
@@ -106,7 +103,6 @@ window.onload = () => {
     if (!localStorage.getItem('vivah_lang_pref') && STATE.data.defaultLang) {
       STATE.lang = STATE.data.defaultLang;
     }
-    if (typeof loadLocalChatHistory === 'function') STATE.chat = loadLocalChatHistory();
     bootUI(false);
   }
   if (STATE.idToken) {
@@ -212,7 +208,6 @@ async function refreshFromServer(checkPin = false, showOverlay = false) {
     }
     localStorage.setItem(CACHE_KEY, JSON.stringify(STATE.data));
     localStorage.setItem(SESSION_KEY, JSON.stringify(STATE.sessionUser));
-    if (typeof loadLocalChatHistory === 'function') STATE.chat = loadLocalChatHistory();
     bootUI(checkPin);
   } catch (e) {
     setGlobalLoading(false);
@@ -244,7 +239,7 @@ function bootUI(checkPin) {
   if (planningOnly) STATE.nav = 'planning';
 
   document.getElementById('leftDrawer').classList.toggle('hidden', planningOnly);
-  document.querySelectorAll('nav.md\\:hidden').forEach(n => n.classList.toggle('hidden', planningOnly));
+  document.querySelectorAll('nav.md\:hidden').forEach(n => n.classList.toggle('hidden', planningOnly));
 
   document.getElementById('navFinanceDrawer').classList.toggle('hidden', !u.Finance_Access);
   document.getElementById('navUsersDrawer').classList.toggle('hidden', !isAdmin);
@@ -254,7 +249,6 @@ function bootUI(checkPin) {
   if (menuBtn) menuBtn.classList.toggle('hidden', planningOnly);
 
   if (typeof applyStaticTranslations === 'function') applyStaticTranslations();
-  if (typeof updateUnreadBadges === 'function') updateUnreadBadges();
   updateSyncBadge();
   render();
 }
@@ -275,7 +269,6 @@ function adjustScale(d) {
   document.documentElement.style.setProperty('--scale', STATE.scale);
 }
 
-// Instant 0ms local UI update + silent background save
 function executeServerAction(payload, optimistic) {
   if (optimistic) optimistic();
   localStorage.setItem(CACHE_KEY, JSON.stringify(STATE.data));
@@ -289,15 +282,21 @@ function executeServerAction(payload, optimistic) {
     return;
   }
 
+  setSyncingState(true);
   api(payload).then(r => {
+    setSyncingState(false);
     if (r.status !== 'ok') alert(r.message || 'सिंक त्रुटि');
-  }).catch(() => {});
+  }).catch(() => {
+    setSyncingState(false);
+  });
 }
 
 async function syncOfflineQueue() {
   const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
   if (!q.length || !navigator.onLine) return;
+  setSyncingState(true);
   const r = await api({ action: 'batchSync', queue: q });
+  setSyncingState(false);
   if (r.status === 'ok') { localStorage.removeItem(QUEUE_KEY); updateSyncBadge(); }
 }
 
@@ -368,9 +367,7 @@ function render() {
     case 'projects': renderProjectsTab(el); break;
     case 'timeline': renderDateTimelineTab(el); break;
     case 'agreed': renderAgreedScheduleTab(el); break;
-    case 'group': renderGroupChatTab(el); break;
     case 'invites': renderInvitesTab(el); break;
-    case 'ai': renderAiTab(el); break;
     case 'finance': renderFinanceTab(el); break;
     case 'users': renderUsersTab(el); break;
     case 'logs': renderLogsTab(el); break;
@@ -576,7 +573,6 @@ function parseCommentList(commentsStr) {
   });
 }
 
-// Show latest comment at top (max 1 on card) with small right-aligned date/time
 function renderSingleCommentPreview(commentsStr, taskId) {
   const list = parseCommentList(commentsStr);
   if (!list.length) return `<div class="text-[11px] text-stone-400">अभी कोई राय नहीं है</div>`;
@@ -773,7 +769,6 @@ function renderFinanceTab(el) {
   `;
 }
 
-// ADMIN USERS & ACCESS (Base AI Credit, 1-Day Bonus Credit, Tokens Used, Finance, Edit & Planning)
 function renderUsersTab(el) {
   const users = STATE.data.users || [];
   el.innerHTML = `
@@ -792,22 +787,7 @@ function renderUsersTab(el) {
           </select>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 my-3 bg-ivory p-2.5 rounded-xl border border-stone-100 text-xs">
-          <div>
-            <label class="text-[10px] text-stone-500 block">दैनिक क्रेडिट</label>
-            <input type="number" id="cr_${u.Email}" value="${Number(u.AI_Limit || 0)}" class="w-full mt-0.5 px-2 py-1 bg-white border border-stone-200 rounded-lg text-xs font-bold" />
-          </div>
-          <div>
-            <label class="text-[10px] text-stone-500 block">1-दिन बोनस</label>
-            <input type="number" id="bn_${u.Email}" value="${Number(u.Bonus_Credit || 0)}" class="w-full mt-0.5 px-2 py-1 bg-white border border-stone-200 rounded-lg text-xs font-bold text-gold" />
-          </div>
-          <div>
-            <span class="text-[10px] text-stone-500 block">आज / Tokens</span>
-            <strong class="block mt-1.5 text-stone-800">${Number(u.Used_Today || 0)} • ${Number(u.Tokens_Used || 0)}</strong>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3.5 mb-3 text-xs text-stone-700">
+        <div class="flex flex-wrap items-center gap-3.5 my-3 text-xs text-stone-700">
           <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fa_${u.Email}" ${u.Finance_Access?'checked':''}/> हिसाब</label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="ea_${u.Email}" ${u.Edit_Access?'checked':''}/> बदलाव</label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="pa_${u.Email}" ${u.Planning_Access?'checked':''}/> केवल प्लानिंग</label>
@@ -909,8 +889,6 @@ function saveUser(email) {
   const target = {
     Email: email,
     Status: document.getElementById('st_' + email).value,
-    AI_Limit: Number(document.getElementById('cr_' + email).value || 0),
-    Bonus_Credit: Number(document.getElementById('bn_' + email).value || 0),
     Finance_Access: document.getElementById('fa_' + email).checked,
     Edit_Access: document.getElementById('ea_' + email).checked,
     Planning_Access: document.getElementById('pa_' + email).checked
