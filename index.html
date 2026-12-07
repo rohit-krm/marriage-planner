@@ -106,12 +106,12 @@
         <button onclick="toggleDrawer(true)" class="md:hidden w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700"><span id="icoMenuBtn"></span></button>
         <div>
           <div id="headerAppName" class="text-base font-extrabold text-crimson leading-tight">Vivah 2026</div>
-          <button id="syncBadge" onclick="syncOfflineQueue()" class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">● Live Synced</button>
+          <button id="syncBadge" onclick="syncOfflineQueue()" class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Live Synced</button>
         </div>
       </div>
 
       <div class="flex items-center gap-2 relative">
-        <button id="refreshBtn" onclick="refreshFromServer(false, true)" title="Refresh Data" class="w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700 hover:bg-stone-100"></button>
+        <button id="refreshBtn" onclick="refreshFromServer(false, true)" title="Refresh Data" class="w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700 hover:bg-stone-100">↻</button>
         <button id="avatarBtn" onclick="toggleProfileMenu()" class="w-9 h-9 rounded-full border-2 border-gold bg-crimson text-white font-bold text-xs overflow-hidden flex items-center justify-center">R</button>
 
         <div id="profileMenu" class="hidden absolute right-0 top-12 w-64 bg-white border border-stone-200 rounded-2xl shadow-xl p-4 z-50">
@@ -151,6 +151,7 @@
 </div>
 
 <script src="./icons.js"></script>
+<script src="./router.js"></script>
 <script src="./ai-voice.js"></script>
 <script src="./app.js"></script>
 </body>
