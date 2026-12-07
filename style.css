@@ -1,26 +1,25 @@
-tailwind.config = {
-  theme: {
-    extend: {
-      fontFamily: { sans: ['Inter', 'Roboto', 'sans-serif'] },
-      colors: {
-        crimson: '#881337',
-        crimsonSoft: '#FFF1F2',
-        gold: '#B45309',
-        goldSoft: '#FEF3C7',
-        ivory: '#FAF7F4'
-      }
-    }
-  }
-};
-
 :root { --scale: 1; }
 html { font-size: calc(14.5px * var(--scale)); }
 body {
   background-color: #FAF7F4;
   color: #18181B;
+  font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
+.text-crimson { color: #881337; }
+.bg-crimson { background-color: #881337; }
+.bg-crimsonSoft { background-color: #FFF1F2; }
+.border-crimson { border-color: #881337; }
+.text-gold { color: #B45309; }
+.bg-gold { background-color: #B45309; }
+.bg-goldSoft { background-color: #FEF3C7; }
+.border-gold { border-color: #B45309; }
+.bg-ivory { background-color: #FAF7F4; }
+.from-crimson { --tw-gradient-from: #881337; --tw-gradient-to: rgb(136 19 55 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.to-gold { --tw-gradient-to: #B45309; }
+.from-crimsonSoft { --tw-gradient-from: #FFF1F2; --tw-gradient-to: rgb(255 241 242 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+
 .spinner {
   width: 24px; height: 24px;
   border: 3px solid rgba(136, 19, 55, 0.16);
