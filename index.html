@@ -86,11 +86,6 @@
       <button data-nav="projects" onclick="openNav('projects')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavProjects"></span><span id="txtNavProjects">प्रोजेक्ट्स</span></button>
       <button data-nav="timeline" onclick="openNav('timeline')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavTimeline"></span><span id="txtNavTimeline">तारीख अनुसार</span></button>
       <button data-nav="agreed" onclick="openNav('agreed')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavAgreed"></span><span id="txtNavAgreed">सहमति सूची</span></button>
-      <button data-nav="group" onclick="openNav('group')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
-        <span class="flex items-center gap-2.5"><span id="icoNavGroup"></span><span id="txtNavGroup">परिवार चैट</span></span>
-        <span id="badgeGroupDrawer" class="hidden px-2 py-0.5 rounded-full bg-crimson text-white text-[10px] font-extrabold">0</span>
-      </button>
-      <button data-nav="ai" onclick="openNav('ai')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavAi"></span><span id="txtNavAi">AI सहायक</span></button>
       <button data-nav="invites" onclick="openNav('invites')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavInvites"></span><span id="txtNavInvites">निमंत्रण</span></button>
 
       <div id="lblAdmin" class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mt-3 mb-1.5">हिसाब और एडमिन</div>
@@ -149,13 +144,9 @@
 
     <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-4 px-1 py-1.5">
       <button data-tab="projects" onclick="openNav('projects')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabProjects"></span><span id="txtTabProjects">प्रोजेक्ट्स</span></button>
-      <button data-tab="group" onclick="openNav('group')" class="b-tab relative flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500">
-        <span id="icoTabGroup"></span>
-        <span id="txtTabGroup">परिवार चैट</span>
-        <span id="badgeGroupTab" class="hidden absolute top-0.5 right-4 px-1.5 rounded-full bg-crimson text-white text-[9px] font-extrabold">0</span>
-      </button>
+      <button data-tab="timeline" onclick="openNav('timeline')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabTimeline"></span><span id="txtTabTimeline">तारीख अनुसार</span></button>
       <button data-tab="agreed" onclick="openNav('agreed')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabAgreed"></span><span id="txtTabAgreed">सहमति सूची</span></button>
-      <button data-tab="ai" onclick="openNav('ai')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabAi"></span><span id="txtTabAi">AI सहायक</span></button>
+      <button data-tab="invites" onclick="openNav('invites')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabInvites"></span><span id="txtTabInvites">निमंत्रण</span></button>
     </nav>
   </div>
 </div>
@@ -168,7 +159,6 @@
 <script src="./icons.js"></script>
 <script src="./i18n.js"></script>
 <script src="./router.js"></script>
-<script src="./ai-voice.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>
