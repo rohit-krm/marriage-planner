@@ -1,23 +1,27 @@
 const ROUTE_MAP = {
+  '/': 'home',
+  '/home': 'home',
   '/projects': 'projects',
+  '/pending': 'pending_plan',
+  '/approved': 'approved_plan',
   '/by-date': 'timeline',
-  '/agreed': 'agreed',
   '/invites': 'invites',
   '/finance': 'finance',
   '/users': 'users',
   '/logs': 'logs',
-  '/planning': 'planning'
+  '/planning': 'pending_plan'
 };
 
 const NAV_TO_ROUTE = {
+  home: '/',
   projects: '/projects',
+  pending_plan: '/pending',
+  approved_plan: '/approved',
   timeline: '/by-date',
-  agreed: '/agreed',
   invites: '/invites',
   finance: '/finance',
   users: '/users',
-  logs: '/logs',
-  planning: '/planning'
+  logs: '/logs'
 };
 
 function syncRouteFromLocation() {
@@ -27,14 +31,16 @@ function syncRouteFromLocation() {
     STATE.nav = ROUTE_MAP[hashRoute];
     return;
   }
-  const matchedKey = Object.keys(ROUTE_MAP).find(k => path === k || path.endsWith(k));
+  const matchedKey = Object.keys(ROUTE_MAP).find(k => path === k || (k !== '/' && path.endsWith(k)));
   if (matchedKey) {
     STATE.nav = ROUTE_MAP[matchedKey];
+  } else {
+    STATE.nav = 'home';
   }
 }
 
 function pushRoutePath(navKey) {
-  const targetPath = NAV_TO_ROUTE[navKey] || '/projects';
+  const targetPath = NAV_TO_ROUTE[navKey] || '/';
   STATE.nav = navKey;
   STATE.selectedProjectId = null;
   try {
