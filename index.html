@@ -45,8 +45,8 @@
 
 <!-- 2. PENDING APPROVAL -->
 <div id="pendingScreen" class="hidden fixed inset-0 z-40 bg-ivory flex items-center justify-center p-5">
-  <div class="bg-white border border-stone-200 rounded-3xl p-7 w-full max-w-sm shadow-lg text-center">
-    <div class="text-4xl mb-2">🔒</div>
+  <div class="bg-white border border-stone-200 rounded-3xl p-7 w-full max-w-sm shadow-lg text-center flex flex-col items-center">
+    <div id="icoPendingLock" class="mb-2"></div>
     <h2 class="text-lg font-extrabold text-crimson mb-1.5">Approval Pending</h2>
     <p id="pendingText" class="text-xs text-stone-500 leading-relaxed mb-5"></p>
     <button onclick="logoutUser()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50">Switch Account</button>
@@ -56,7 +56,7 @@
 <!-- 3. PIN LOCK -->
 <div id="pinScreen" class="hidden fixed inset-0 z-40 bg-ivory flex items-center justify-center p-5">
   <div class="bg-white border border-stone-200 rounded-3xl p-7 w-full max-w-sm shadow-lg text-center flex flex-col items-center">
-    <div class="text-3xl mb-2">🛡️</div>
+    <div id="icoPinShield" class="mb-2 text-crimson"></div>
     <h2 class="text-lg font-extrabold text-crimson mb-1">Enter 4-Digit PIN</h2>
     <p class="text-xs text-stone-500 mb-4">Protected Family Session</p>
     <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" class="w-40 text-center text-xl tracking-[0.4em] px-3 py-2.5 border border-stone-300 rounded-xl mb-3 focus:outline-none focus:border-crimson" />
@@ -73,28 +73,28 @@
     <div>
       <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-stone-100">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson to-gold flex items-center justify-center text-white text-base shadow-sm">💍</div>
+          <div id="icoBrandDrawer" class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson to-gold flex items-center justify-center text-white shadow-sm"></div>
           <div>
             <div class="text-sm font-extrabold text-crimson">Vivah 2026</div>
             <div class="text-[11px] text-stone-400">Workspace</div>
           </div>
         </div>
-        <button onclick="closeAllMenus()" class="md:hidden w-8 h-8 rounded-lg border border-stone-200 text-stone-500 flex items-center justify-center">✕</button>
+        <button onclick="closeAllMenus()" class="md:hidden w-8 h-8 rounded-lg border border-stone-200 text-stone-500 flex items-center justify-center text-xs font-bold">✕</button>
       </div>
 
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mb-1.5">Menu</div>
-      <button data-nav="projects" onclick="openNav('projects')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span>📁</span><span>Projects</span></button>
-      <button data-nav="timeline" onclick="openNav('timeline')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span>📅</span><span>By Date</span></button>
-      <button data-nav="agreed" onclick="openNav('agreed')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span>✅</span><span>Agreed Schedule</span></button>
-      <button data-nav="invites" onclick="openNav('invites')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span>💌</span><span>Invitations</span></button>
-      <button data-nav="ai" onclick="openNav('ai')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span>✨</span><span>AI Helper</span></button>
+      <button data-nav="projects" onclick="openNav('projects')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavProjects"></span><span>Projects</span></button>
+      <button data-nav="timeline" onclick="openNav('timeline')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavTimeline"></span><span>By Date</span></button>
+      <button data-nav="agreed" onclick="openNav('agreed')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavAgreed"></span><span>Agreed Schedule</span></button>
+      <button data-nav="invites" onclick="openNav('invites')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavInvites"></span><span>Invitations</span></button>
+      <button data-nav="ai" onclick="openNav('ai')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavAi"></span><span>AI Helper</span></button>
 
       <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mt-3 mb-1.5">Records & Admin</div>
-      <button id="navFinanceDrawer" data-nav="finance" onclick="openNav('finance')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span>💰</span><span>Money Ledger</span></button>
-      <button id="navUsersDrawer" data-nav="users" onclick="openNav('users')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span>🔐</span><span>Users & Access</span></button>
-      <button id="navLogsDrawer" data-nav="logs" onclick="openNav('logs')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span>📜</span><span>Activity Logs</span></button>
-      <button onclick="printReport()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 mb-1 text-left"><span>📄</span><span>Print Report</span></button>
-      <button id="navBackupDrawer" onclick="backupNow()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 text-left"><span>☁️</span><span>Drive Backup</span></button>
+      <button id="navFinanceDrawer" data-nav="finance" onclick="openNav('finance')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavFinance"></span><span>Money Ledger</span></button>
+      <button id="navUsersDrawer" data-nav="users" onclick="openNav('users')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavUsers"></span><span>Users & Access</span></button>
+      <button id="navLogsDrawer" data-nav="logs" onclick="openNav('logs')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition"><span id="icoNavLogs"></span><span>Activity Logs</span></button>
+      <button onclick="printReport()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 mb-1 text-left"><span id="icoNavPrint"></span><span>Print Report</span></button>
+      <button id="navBackupDrawer" onclick="backupNow()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 text-left"><span id="icoNavBackup"></span><span>Drive Backup</span></button>
     </div>
 
     <div class="pt-3 border-t border-stone-100 text-[11px] text-stone-400">Daily Backup: 12:00 AM</div>
@@ -103,7 +103,7 @@
   <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
     <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 px-4 py-2.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <button onclick="toggleDrawer(true)" class="md:hidden w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700">☰</button>
+        <button onclick="toggleDrawer(true)" class="md:hidden w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700"><span id="icoMenuBtn"></span></button>
         <div>
           <div id="headerAppName" class="text-base font-extrabold text-crimson leading-tight">Vivah 2026</div>
           <button id="syncBadge" onclick="syncOfflineQueue()" class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">● Live Synced</button>
@@ -111,7 +111,7 @@
       </div>
 
       <div class="flex items-center gap-2 relative">
-        <button id="refreshBtn" onclick="refreshFromServer(false, true)" title="Refresh Data" class="w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700 hover:bg-stone-100">↻</button>
+        <button id="refreshBtn" onclick="refreshFromServer(false, true)" title="Refresh Data" class="w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700 hover:bg-stone-100"></button>
         <button id="avatarBtn" onclick="toggleProfileMenu()" class="w-9 h-9 rounded-full border-2 border-gold bg-crimson text-white font-bold text-xs overflow-hidden flex items-center justify-center">R</button>
 
         <div id="profileMenu" class="hidden absolute right-0 top-12 w-64 bg-white border border-stone-200 rounded-2xl shadow-xl p-4 z-50">
@@ -125,7 +125,7 @@
             </div>
           </div>
           <div class="py-2 border-t border-stone-100">
-            <button onclick="openPinSetup()" class="w-full py-1.5 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">🛡️ Set 4-Digit PIN</button>
+            <button onclick="openPinSetup()" class="w-full py-1.5 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50 inline-flex items-center justify-center gap-1.5"><span id="icoMenuPin"></span><span>Set 4-Digit PIN</span></button>
           </div>
           <div class="pt-2 border-t border-stone-100">
             <button onclick="logoutUser()" class="w-full py-1.5 rounded-lg bg-crimson text-white text-xs font-bold">Sign Out</button>
@@ -137,10 +137,10 @@
     <main id="mainView" class="w-full max-w-4xl mx-auto px-4 py-4 flex-1"></main>
 
     <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-4 px-1 py-1.5">
-      <button data-tab="projects" onclick="openNav('projects')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span class="text-base">📁</span><span>Projects</span></button>
-      <button data-tab="timeline" onclick="openNav('timeline')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span class="text-base">📅</span><span>By Date</span></button>
-      <button data-tab="agreed" onclick="openNav('agreed')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span class="text-base">✅</span><span>Agreed</span></button>
-      <button data-tab="ai" onclick="openNav('ai')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span class="text-base">✨</span><span>AI Helper</span></button>
+      <button data-tab="projects" onclick="openNav('projects')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabProjects"></span><span>Projects</span></button>
+      <button data-tab="timeline" onclick="openNav('timeline')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabTimeline"></span><span>By Date</span></button>
+      <button data-tab="agreed" onclick="openNav('agreed')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabAgreed"></span><span>Agreed</span></button>
+      <button data-tab="ai" onclick="openNav('ai')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500"><span id="icoTabAi"></span><span>AI Helper</span></button>
     </nav>
   </div>
 </div>
@@ -150,6 +150,8 @@
   <div id="modalContent" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto border-t-4 border-gold shadow-2xl"></div>
 </div>
 
+<script src="./icons.js"></script>
+<script src="./ai-voice.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>
