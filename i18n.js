@@ -7,9 +7,7 @@ const LANG_STRINGS = {
     projects: 'प्रोजेक्ट्स',
     byDate: 'तारीख अनुसार',
     agreed: 'सहमति सूची',
-    groupChat: 'परिवार चैट',
     invites: 'निमंत्रण',
-    aiHelper: 'AI सहायक',
     moneyLedger: 'पैसों का हिसाब',
     usersAccess: 'सदस्य और अनुमति',
     myLogs: 'मेरी गतिविधि',
@@ -35,11 +33,7 @@ const LANG_STRINGS = {
     share: 'शेयर',
     post: 'भेजें',
     newestFirst: 'नया पहले',
-    oldestFirst: 'पुराना पहले',
-    clearChat: 'चैट साफ़ करें',
-    typeOrSpeak: 'लिखें या माइक दबाकर बोलें...',
-    groupPlaceholder: 'परिवार ग्रुप में संदेश लिखें...',
-    aiRemindGroup: 'AI अपडेट ग्रुप में डालें'
+    oldestFirst: 'पुराना पहले'
   },
   HINGLISH: {
     appName: 'Vivah 2026',
@@ -49,9 +43,7 @@ const LANG_STRINGS = {
     projects: 'Projects',
     byDate: 'Tarikh Anusar',
     agreed: 'Agreed List',
-    groupChat: 'Parivar Chat',
     invites: 'Nimantran',
-    aiHelper: 'AI Sahayak',
     moneyLedger: 'Money Hisab',
     usersAccess: 'Members & Access',
     myLogs: 'Meri Activity',
@@ -77,11 +69,7 @@ const LANG_STRINGS = {
     share: 'Share',
     post: 'Bhejein',
     newestFirst: 'Naya Pehle',
-    oldestFirst: 'Purana Pehle',
-    clearChat: 'Chat Clear Karein',
-    typeOrSpeak: 'Likhein ya mic dabakar bolein...',
-    groupPlaceholder: 'Parivar group me message likhein...',
-    aiRemindGroup: 'AI Update Group Me Dalein'
+    oldestFirst: 'Purana Pehle'
   }
 };
 
@@ -107,18 +95,16 @@ function applyStaticTranslations() {
     ['txtNavProjects', 'projects'],
     ['txtNavTimeline', 'byDate'],
     ['txtNavAgreed', 'agreed'],
-    ['txtNavGroup', 'groupChat'],
     ['txtNavInvites', 'invites'],
-    ['txtNavAi', 'aiHelper'],
     ['txtNavFinance', 'moneyLedger'],
     ['txtNavUsers', 'usersAccess'],
     ['txtNavLogs', 'myLogs'],
     ['txtNavPrint', 'printReport'],
     ['txtNavBackup', 'driveBackup'],
     ['txtTabProjects', 'projects'],
-    ['txtTabGroup', 'groupChat'],
+    ['txtTabTimeline', 'byDate'],
     ['txtTabAgreed', 'agreed'],
-    ['txtTabAi', 'aiHelper'],
+    ['txtTabInvites', 'invites'],
     ['lblFontSize', 'fontSize'],
     ['lblLangSwitch', 'languageLabel'],
     ['txtMenuPin', 'setPin'],
