@@ -1,10 +1,10 @@
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
 const VERIFIED_CLIENT_ID = '31856310794-bs4ujmvpgbgkqmmvmruulodvlh4g10e3.apps.googleusercontent.com';
 
-const CACHE_KEY = 'vivah_v17_cache';
-const QUEUE_KEY = 'vivah_v17_queue';
-const TOKEN_KEY = 'vivah_v17_token';
-const SESSION_KEY = 'vivah_v17_session';
+const CACHE_KEY = 'vivah_v18_cache';
+const QUEUE_KEY = 'vivah_v18_queue';
+const TOKEN_KEY = 'vivah_v18_token';
+const SESSION_KEY = 'vivah_v18_session';
 
 let STATE = {
   idToken: localStorage.getItem(TOKEN_KEY) || '',
@@ -239,7 +239,7 @@ function bootUI(checkPin) {
   if (planningOnly) STATE.nav = 'planning';
 
   document.getElementById('leftDrawer').classList.toggle('hidden', planningOnly);
-  document.querySelectorAll('nav.md\:hidden').forEach(n => n.classList.toggle('hidden', planningOnly));
+  document.querySelectorAll('nav.md\\:hidden').forEach(n => n.classList.toggle('hidden', planningOnly));
 
   document.getElementById('navFinanceDrawer').classList.toggle('hidden', !u.Finance_Access);
   document.getElementById('navUsersDrawer').classList.toggle('hidden', !isAdmin);
@@ -342,11 +342,11 @@ function openPlanningPage() { openNav('planning'); }
 
 function inr(n) { return (n === null || n === undefined) ? '—' : '₹' + Number(n).toLocaleString('en-IN'); }
 
-function agreementBadge(ag) {
+function statusPill(ag) {
   const val = ag || 'Proposed';
-  if (val === 'Agreed') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center gap-1">${ICONS.checkCircle}<span>${tStr('agree')}</span></span>`;
+  if (val === 'Agreed') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">${tStr('agree')}</span>`;
   if (val === 'Disagreed' || val === 'Needs_Change') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">${tStr('disagree')}</span>`;
-  return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${val}</span>`;
+  return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600">चर्चा में</span>`;
 }
 
 function render() {
@@ -375,63 +375,6 @@ function render() {
   }
 }
 
-function renderPlanningPage(el, lockedPlanningUser) {
-  const d = STATE.data, u = d.user;
-  const shareUrl = `${window.location.origin}/planning`;
-
-  let html = `
-    <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-2xs mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 class="text-lg font-extrabold text-stone-900">परिवार प्लानिंग</h2>
-        <p class="text-xs text-stone-500">प्रोजेक्ट, तारीख, राय और सहमति निर्णय</p>
-      </div>
-      ${!lockedPlanningUser ? `
-        <div class="flex items-center gap-2">
-          <button onclick="navigator.clipboard && navigator.clipboard.writeText('${shareUrl}')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-50 cursor-pointer">${shareUrl}</button>
-          <button onclick="openNav('projects')" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">मुख्य पैनल</button>
-        </div>
-      ` : ''}
-    </div>
-  `;
-
-  if (STATE.selectedProjectId) {
-    const p = d.projects.find(x => x.Project_ID === STATE.selectedProjectId);
-    const pTasks = d.tasks.filter(t => t.Project_ID === STATE.selectedProjectId);
-    html += `
-      <div class="flex items-center justify-between mb-3">
-        ${!lockedPlanningUser ? `<button onclick="STATE.selectedProjectId=null;render()" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-700 cursor-pointer">${tStr('backProjects')}</button>` : `<div></div>`}
-        ${u.Edit_Access ? `<button onclick="openTaskModal('${p.Project_ID}')" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">${tStr('addTask')}</button>` : ''}
-      </div>
-      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-2xs mb-3">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-crimson uppercase">${p.Project_ID}</span>
-          <span class="inline-flex items-center gap-1 text-xs font-semibold text-stone-500">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></span>
-        </div>
-        <h3 class="text-lg font-extrabold text-stone-900 mt-1">${p.Project_Name}</h3>
-      </div>
-      <div class="space-y-2.5">${pTasks.map(t => renderCollaborativeTaskCard(t, u)).join('')}</div>
-    `;
-    el.innerHTML = html;
-    return;
-  }
-
-  html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">`;
-  d.projects.forEach(p => {
-    const pTasks = d.tasks.filter(t => t.Project_ID === p.Project_ID);
-    html += `
-      <div onclick="STATE.selectedProjectId='${p.Project_ID}';render()" class="bg-white border border-stone-200 hover:border-crimson/50 rounded-2xl p-4 shadow-2xs cursor-pointer transition">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-crimsonSoft text-crimson text-[11px] font-extrabold">${p.Project_ID}</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-goldSoft text-gold text-[11px] font-bold">${pTasks.length} काम</span>
-        </div>
-        <div class="text-base font-extrabold text-stone-900">${p.Project_Name}</div>
-        <div class="mt-2 inline-flex items-center gap-1 text-xs text-stone-500">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></div>
-      </div>
-    `;
-  });
-  el.innerHTML = html + `</div>`;
-}
-
 function renderProjectsTab(el) {
   const d = STATE.data, u = d.user;
   const isAdmin = String(u.Role || '').toLowerCase() === 'admin';
@@ -456,19 +399,68 @@ function renderProjectsTab(el) {
 
     html += `
       <div onclick="STATE.selectedProjectId='${p.Project_ID}';render()" class="bg-white border border-stone-200 hover:border-crimson/50 rounded-2xl p-4 shadow-2xs cursor-pointer transition flex flex-col justify-between gap-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="px-2 py-0.5 rounded-md bg-crimsonSoft text-crimson text-[11px] font-extrabold">${p.Project_ID}</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-goldSoft text-gold text-[11px] font-bold">${totalT} काम • ${agreedT} सहमत</span>
-        </div>
         <div class="text-base font-extrabold text-stone-900 leading-snug">${p.Project_Name}</div>
-        <div class="flex items-center justify-between text-xs text-stone-500 pt-1 border-t border-stone-100">
+        <div class="flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
           <span class="inline-flex items-center gap-1">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></span>
-          <span class="text-crimson font-semibold">खोलें →</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-ivory text-stone-700 font-bold border border-stone-200/70">${totalT} काम • ${agreedT} तय</span>
         </div>
       </div>
     `;
   });
 
+  el.innerHTML = html + `</div>`;
+}
+
+function renderPlanningPage(el, lockedPlanningUser) {
+  const d = STATE.data, u = d.user;
+  const shareUrl = `${window.location.origin}/planning`;
+
+  let html = `
+    <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-2xs mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-extrabold text-stone-900">परिवार प्लानिंग</h2>
+        <p class="text-xs text-stone-500">काम देखें, अपनी राय दें और निर्णय तय करें</p>
+      </div>
+      ${!lockedPlanningUser ? `
+        <div class="flex items-center gap-2">
+          <button onclick="navigator.clipboard && navigator.clipboard.writeText('${shareUrl}')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-50 cursor-pointer">${shareUrl}</button>
+          <button onclick="openNav('projects')" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">मुख्य पैनल</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  if (STATE.selectedProjectId) {
+    const p = d.projects.find(x => x.Project_ID === STATE.selectedProjectId);
+    const pTasks = d.tasks.filter(t => t.Project_ID === STATE.selectedProjectId);
+    html += `
+      <div class="flex items-center justify-between mb-3">
+        ${!lockedPlanningUser ? `<button onclick="STATE.selectedProjectId=null;render()" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-700 cursor-pointer">${tStr('backProjects')}</button>` : `<div></div>`}
+        ${u.Edit_Access ? `<button onclick="openTaskModal('${p.Project_ID}')" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">${tStr('addTask')}</button>` : ''}
+      </div>
+      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-2xs mb-3">
+        <h3 class="text-lg font-extrabold text-stone-900">${p.Project_Name}</h3>
+        <div class="mt-1 inline-flex items-center gap-1 text-xs text-stone-500">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></div>
+      </div>
+      <div class="space-y-2.5">${pTasks.map(t => renderSimpleTaskCard(t, u)).join('')}</div>
+    `;
+    el.innerHTML = html;
+    return;
+  }
+
+  html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">`;
+  d.projects.forEach(p => {
+    const pTasks = d.tasks.filter(t => t.Project_ID === p.Project_ID);
+    html += `
+      <div onclick="STATE.selectedProjectId='${p.Project_ID}';render()" class="bg-white border border-stone-200 hover:border-crimson/50 rounded-2xl p-4 shadow-2xs cursor-pointer transition">
+        <div class="text-base font-extrabold text-stone-900">${p.Project_Name}</div>
+        <div class="mt-2 flex items-center justify-between text-xs text-stone-500">
+          <span class="inline-flex items-center gap-1">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-goldSoft text-gold text-[11px] font-bold">${pTasks.length} काम</span>
+        </div>
+      </div>
+    `;
+  });
   el.innerHTML = html + `</div>`;
 }
 
@@ -482,20 +474,17 @@ function renderProjectDrilldown(el, projectId) {
       ${u.Edit_Access ? `<button onclick="openTaskModal('${p.Project_ID}')" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">${tStr('addTask')}</button>` : ''}
     </div>
     <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-2xs mb-3">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold text-crimson uppercase">${p.Project_ID}</span>
-        <span class="inline-flex items-center gap-1 text-xs font-semibold text-stone-500">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></span>
-      </div>
-      <h2 class="text-lg font-extrabold text-stone-900 mt-1">${p.Project_Name}</h2>
+      <h2 class="text-lg font-extrabold text-stone-900">${p.Project_Name}</h2>
+      <div class="mt-1 inline-flex items-center gap-1 text-xs text-stone-500">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></div>
       <div class="mt-3">
         <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-bold text-stone-700">प्रोजेक्ट नोट्स</span>
+          <span class="text-xs font-bold text-stone-700">नोट्स / विवरण</span>
           ${u.Edit_Access ? `<button onclick="savePrjNotes('${p.Project_ID}')" class="px-2.5 py-1 rounded-lg bg-crimsonSoft text-crimson text-xs font-bold cursor-pointer">${tStr('saveNotes')}</button>` : ''}
         </div>
         <textarea id="notesBox" ${u.Edit_Access ? '' : 'readonly'} rows="2" class="w-full px-3 py-2 text-xs border border-stone-200 rounded-xl bg-ivory focus:outline-none focus:border-crimson">${p.Notes || ''}</textarea>
       </div>
     </div>
-    <div class="space-y-2.5">${pTasks.length ? pTasks.map(t => renderCollaborativeTaskCard(t, u)).join('') : `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">इस प्रोजेक्ट में अभी कोई काम नहीं है।</div>`}</div>
+    <div class="space-y-2.5">${pTasks.length ? pTasks.map(t => renderSimpleTaskCard(t, u)).join('') : `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">इस प्रोजेक्ट में अभी कोई काम नहीं है।</div>`}</div>
   `;
 }
 
@@ -530,7 +519,7 @@ function renderDateTimelineTab(el) {
   Object.keys(grouped).forEach(dt => {
     html += `<div class="mb-4">
       <div class="sticky top-14 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-goldSoft text-gold text-xs font-extrabold border border-gold/20 mb-2">${ICONS.calendar}<span>${dt}</span></div>
-      <div class="space-y-2.5">${grouped[dt].map(t => renderCollaborativeTaskCard(t, u)).join('')}</div>
+      <div class="space-y-2.5">${grouped[dt].map(t => renderSimpleTaskCard(t, u)).join('')}</div>
     </div>`;
   });
   el.innerHTML = html;
@@ -551,7 +540,7 @@ function renderAgreedScheduleTab(el) {
       <div onclick="openTaskDetailModal('${t.Task_ID}')" class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-2xs cursor-pointer">
         <div class="flex items-center justify-between gap-2">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 inline-flex items-center gap-1">${ICONS.calendar}<span>${formatDateOnly(t.Due_Date)}</span></span>
-          <span class="text-[11px] font-bold text-stone-400">${t.Project_ID}</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">${tStr('agree')}</span>
         </div>
         <div class="text-sm font-bold text-stone-900 mt-2">${t.Title}</div>
         <div class="text-xs text-stone-500 mt-1 inline-flex items-center gap-1">${ICONS.user}<span>${t.Assigned_To} ${t.External_Helper ? '• ' + t.External_Helper : ''}</span></div>
@@ -622,15 +611,15 @@ function openTaskDetailModal(taskId) {
 
   showModal(`
     <div class="flex items-start justify-between gap-2 mb-2">
-      <span class="text-[11px] font-extrabold text-crimson uppercase">${t.Project_ID} • ${t.Task_ID}</span>
-      ${agreementBadge(t.Agreement)}
+      <span class="text-xs font-bold text-stone-500">${formatDateOnly(t.Due_Date)}</span>
+      ${statusPill(t.Agreement)}
     </div>
     <h3 class="text-base font-extrabold text-stone-900 mb-1">${t.Title}</h3>
-    <div class="text-xs text-stone-500 mb-3">तारीख: <strong>${formatDateOnly(t.Due_Date)}</strong> • ज़िम्मेदार: <strong>${t.Assigned_To}</strong> ${t.External_Helper ? '• सहयोगी: ' + t.External_Helper : ''}</div>
+    <div class="text-xs text-stone-500 mb-3">ज़िम्मेदार: <strong>${t.Assigned_To}</strong> ${t.External_Helper ? '• सहयोगी: ' + t.External_Helper : ''}</div>
     ${t.Notes ? `<div class="text-xs bg-ivory border border-stone-200/70 rounded-xl p-2.5 text-stone-700 mb-3">${t.Notes}</div>` : ''}
 
     <div class="flex items-center justify-between mb-1.5">
-      <span class="text-xs font-bold text-stone-700">सभी राय (${orderedComments.length})</span>
+      <span class="text-xs font-bold text-stone-700">परिवार की राय (${orderedComments.length})</span>
       <div class="flex gap-1">
         <button onclick="STATE.commentSort='NEWEST'; openTaskDetailModal('${t.Task_ID}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer ${STATE.commentSort==='NEWEST'?'bg-crimson text-white':'bg-stone-100 text-stone-600'}">${tStr('newestFirst')}</button>
         <button onclick="STATE.commentSort='OLDEST'; openTaskDetailModal('${t.Task_ID}')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer ${STATE.commentSort==='OLDEST'?'bg-crimson text-white':'bg-stone-100 text-stone-600'}">${tStr('oldestFirst')}</button>
@@ -667,7 +656,7 @@ function submitModalComment(taskId) {
   openTaskDetailModal(taskId);
 }
 
-function renderCollaborativeTaskCard(t, u) {
+function renderSimpleTaskCard(t, u) {
   const isAgreed = t.Agreement === 'Agreed';
   const isDisagreed = t.Agreement === 'Disagreed' || t.Agreement === 'Needs_Change';
   const isDone = t.Status === 'Done';
@@ -679,23 +668,17 @@ function renderCollaborativeTaskCard(t, u) {
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <div class="text-sm font-bold text-stone-900 ${isDone ? 'line-through text-stone-400' : ''}">${t.Title}</div>
-          <div class="text-[11px] text-stone-500 mt-0.5 flex flex-wrap items-center gap-1.5">
-            <span class="font-semibold text-crimson">${t.Project_ID}</span>
-            <span>•</span>
+          <div class="text-[11px] text-stone-500 mt-1 flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1">${ICONS.calendar}<span>${formatDateOnly(t.Due_Date)}</span></span>
-            <span>•</span>
             <span class="inline-flex items-center gap-1">${ICONS.user}<span>${who}</span></span>
           </div>
         </div>
-        <div class="flex flex-col items-end gap-1 shrink-0">
-          ${agreementBadge(t.Agreement)}
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-600'}">${t.Status}</span>
-        </div>
+        <div class="shrink-0">${statusPill(t.Agreement)}</div>
       </div>
 
-      ${t.Notes ? `<div class="mt-2 text-xs text-stone-600 bg-ivory px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">${ICONS.pin}<span>${t.Notes}</span></div>` : ''}
+      ${t.Notes ? `<div class="mt-2 text-xs text-stone-600 bg-ivory px-2.5 py-1.5 rounded-lg">${t.Notes}</div>` : ''}
 
-      <div class="mt-2.5 bg-stone-50 border border-stone-100 rounded-xl p-2.5" onclick="event.stopPropagation()">
+      <div class="mt-2.5 bg-stone-50/90 border border-stone-100 rounded-xl p-2" onclick="event.stopPropagation()">
         <div class="mb-2">${renderSingleCommentPreview(t.Comments, t.Task_ID)}</div>
         <div class="flex gap-1.5">
           <input id="cmt_${t.Task_ID}" placeholder="अपनी राय लिखें..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') submitComment('${t.Task_ID}')" />
@@ -704,9 +687,8 @@ function renderCollaborativeTaskCard(t, u) {
       </div>
 
       <div class="mt-2.5 pt-2 border-t border-stone-100 flex flex-wrap items-center gap-1.5" onclick="event.stopPropagation()">
-        <button onclick="promptAgreementChange('${t.Task_ID}', 'Agreed')" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${isAgreed ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'}">${ICONS.checkCircle}<span>${tStr('agree')}</span></button>
-        <button onclick="promptAgreementChange('${t.Task_ID}', 'Disagreed')" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${isDisagreed ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'}"><span>${tStr('disagree')}</span></button>
-        ${u.Edit_Access ? `<button onclick="toggleTaskDone('${t.Task_ID}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer">${isDone ? tStr('reopen') : tStr('done')}</button>` : ''}
+        <button onclick="promptAgreementChange('${t.Task_ID}', 'Agreed')" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${isAgreed ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'}">${tStr('agree')}</button>
+        <button onclick="promptAgreementChange('${t.Task_ID}', 'Disagreed')" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${isDisagreed ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'}">${tStr('disagree')}</button>
         ${u.Edit_Access ? `<button onclick="openEditTaskModal('${t.Task_ID}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50 inline-flex items-center gap-1 cursor-pointer">${ICONS.edit}<span>${tStr('edit')}</span></button>` : ''}
         <a href="https://wa.me/?text=${waText}" target="_blank" class="px-2.5 py-1 rounded-lg border border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 inline-flex items-center gap-1">${ICONS.share}<span>${tStr('share')}</span></a>
       </div>
@@ -820,11 +802,6 @@ function toggleAgreement(taskId, agreement) {
   const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
   executeServerAction({ action: 'toggleTaskAgreement', taskId, agreement }, () => { t.Agreement = agreement; });
 }
-function toggleTaskDone(taskId) {
-  const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
-  const next = t.Status === 'Done' ? 'Pending' : 'Done';
-  executeServerAction({ action: 'saveTask', task: { Task_ID: taskId, Status: next } }, () => { t.Status = next; });
-}
 function savePrjNotes(projectId) {
   const notes = document.getElementById('notesBox').value;
   const p = STATE.data.projects.find(x => x.Project_ID === projectId);
@@ -835,7 +812,7 @@ function toggleInvite(inviteId, status) {
   executeServerAction({ action: 'toggleInvite', inviteId, status }, () => { inv.Status = status; inv.Given_By = STATE.data.user.Name; inv.Given_At = new Date().toISOString(); });
 }
 function openTaskModal(defaultPrj = 'PRJ-01') {
-  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">${tStr('addTask')}</h3><select id="mPrj" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===defaultPrj?'selected':''}>${p.Project_Name}</option>`).join('')}</select><input id="mTitle" placeholder="काम का नाम" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><select id="mWho" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.users.map(u => `<option value="${u.Name}">${u.Name}</option>`).join('')}</select><input id="mExt" placeholder="सहयोगी का नाम (वैकल्पिक)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="mDate" type="date" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><textarea id="mNotes" rows="2" placeholder="विवरण / नोट्स..." class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3"></textarea><button onclick="submitTask()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">सहेजें</button>`);
+  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">${tStr('addTask')}</h3><select id="mPrj" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===defaultPrj?'selected':''}>${p.Project_Name}</option>`).join('')}</select><input id="mTitle" placeholder="काम का नाम (जैसे 20 गाड़ी, पटाखा, डीजे)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><select id="mWho" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.users.map(u => `<option value="${u.Name}">${u.Name}</option>`).join('')}</select><input id="mExt" placeholder="सहयोगी का नाम (वैकल्पिक)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="mDate" type="date" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><textarea id="mNotes" rows="2" placeholder="विवरण / किससे बात हुई / बयाना..." class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3"></textarea><button onclick="submitTask()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">सहेजें</button>`);
 }
 function submitTask() {
   const task = { Project_ID: document.getElementById('mPrj').value, Title: document.getElementById('mTitle').value.trim(), Assigned_To: document.getElementById('mWho').value, External_Helper: document.getElementById('mExt').value.trim(), Due_Date: document.getElementById('mDate').value, Notes: document.getElementById('mNotes').value.trim(), Agreement: 'Proposed' };
@@ -845,25 +822,25 @@ function submitTask() {
 }
 function openEditTaskModal(taskId) {
   const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
-  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">${taskId} बदलें</h3><input id="eT" value="${t.Title}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="eD" type="date" value="${String(t.Due_Date || '').slice(0, 10)}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><select id="eA" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option ${t.Agreement==='Draft'?'selected':''}>Draft</option><option ${t.Agreement==='Proposed'?'selected':''}>Proposed</option><option ${t.Agreement==='Agreed'?'selected':''}>Agreed</option><option ${t.Agreement==='Disagreed'?'selected':''}>Disagreed</option></select><select id="eS" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option ${t.Status==='Pending'?'selected':''}>Pending</option><option ${t.Status==='In Progress'?'selected':''}>In Progress</option><option ${t.Status==='Done'?'selected':''}>Done</option><option ${t.Status==='Cancelled'?'selected':''}>Cancelled</option></select><textarea id="eN" rows="2" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3">${t.Notes || ''}</textarea><button onclick="submitEditTask('${taskId}')" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">अपडेट करें</button>`);
+  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">काम बदलें</h3><input id="eT" value="${t.Title}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="eD" type="date" value="${String(t.Due_Date || '').slice(0, 10)}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><select id="eA" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option ${t.Agreement==='Draft'?'selected':''}>Draft</option><option ${t.Agreement==='Proposed'?'selected':''}>Proposed</option><option ${t.Agreement==='Agreed'?'selected':''}>Agreed</option><option ${t.Agreement==='Disagreed'?'selected':''}>Disagreed</option></select><textarea id="eN" rows="2" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3">${t.Notes || ''}</textarea><button onclick="submitEditTask('${taskId}')" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">अपडेट करें</button>`);
 }
 function submitEditTask(taskId) {
   const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
-  const task = { Task_ID: taskId, Title: document.getElementById('eT').value.trim(), Due_Date: document.getElementById('eD').value, Agreement: document.getElementById('eA').value, Status: document.getElementById('eS').value, Notes: document.getElementById('eN').value.trim() };
+  const task = { Task_ID: taskId, Title: document.getElementById('eT').value.trim(), Due_Date: document.getElementById('eD').value, Agreement: document.getElementById('eA').value, Notes: document.getElementById('eN').value.trim() };
   closeModal();
   executeServerAction({ action: 'saveTask', task }, () => Object.assign(t, task));
 }
 function openNewProjectModal() {
-  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">${tStr('newProject')}</h3><input id="pN" placeholder="प्रोजेक्ट का नाम" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="pD" type="date" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="pB" type="number" placeholder="अनुमानित बजट (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="pDl" type="number" placeholder="तय डील (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3" /><button onclick="submitNewProject()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">बनाएं</button>`);
+  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">${tStr('newProject')}</h3><input id="pN" placeholder="प्रोजेक्ट का नाम" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="pD" type="date" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3" /><button onclick="submitNewProject()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">बनाएं</button>`);
 }
 function submitNewProject() {
-  const project = { Project_Name: document.getElementById('pN').value.trim(), Deadline: document.getElementById('pD').value, Budget: Number(document.getElementById('pB').value || 0), Deal: Number(document.getElementById('pDl').value || 0) };
+  const project = { Project_Name: document.getElementById('pN').value.trim(), Deadline: document.getElementById('pD').value, Budget: 0, Deal: 0 };
   if (!project.Project_Name) return;
   closeModal();
   executeServerAction({ action: 'createProject', project }, () => STATE.data.projects.unshift({ Project_ID: 'PRJ-NEW', ...project }));
 }
 function openMoneyModal(pid) {
-  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">नई लेन-देन एंट्री</h3><select id="mPrj" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select><select id="mType" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option value="Paid">भुगतान किया (Paid)</option><option value="Deal">डील तय (Deal)</option></select><input id="mVen" placeholder="वेंडर का नाम" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="mAmt" type="number" placeholder="रकम (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><select id="mMod" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select><input id="mFile" type="file" accept="image/*,application/pdf" class="w-full text-xs mb-3" /><button onclick="submitMoney()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">सहेजें</button>`);
+  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">नई लेन-देन एंट्री</h3><select id="mPrj" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select><select id="mType" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option value="Paid">भुगतान किया</option><option value="Deal">डील तय</option></select><input id="mVen" placeholder="वेंडर का नाम" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="mAmt" type="number" placeholder="रकम (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><select id="mMod" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select><input id="mFile" type="file" accept="image/*,application/pdf" class="w-full text-xs mb-3" /><button onclick="submitMoney()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">सहेजें</button>`);
 }
 function submitMoney() {
   const f = document.getElementById('mFile').files[0];
