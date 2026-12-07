@@ -69,7 +69,7 @@ function launchGoogleOAuthPopup() {
   const authUrl =
     'https://accounts.google.com/o/oauth2/v2/auth' +
     '?client_id=' + encodeURIComponent(VERIFIED_CLIENT_ID) +
-    '&redirect_uri=' + encodeURIComponent(window.location.origin + '/') +
+    '&redirect_uri=' + encodeURIComponent(window.location.origin) +
     '&response_type=' + encodeURIComponent('token id_token') +
     '&scope=' + encodeURIComponent('openid email profile') +
     '&nonce=' + encodeURIComponent('vivah_' + Date.now()) +
