@@ -1,12 +1,15 @@
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
 const VERIFIED_CLIENT_ID = '31856310794-bs4ujmvpgbgkqmmvmruulodvlh4g10e3.apps.googleusercontent.com';
 
-const CACHE_KEY = 'vivah_v13_cache';
-const QUEUE_KEY = 'vivah_v13_queue';
-const TOKEN_KEY = 'vivah_v13_token';
+const CACHE_KEY = 'vivah_v14_cache';
+const QUEUE_KEY = 'vivah_v14_queue';
+const TOKEN_KEY = 'vivah_v14_token';
+const SESSION_KEY = 'vivah_v14_session';
+const PLANNING_ACCESS_KEY = 'vivah_v14_planning_emails';
 
 let STATE = {
   idToken: localStorage.getItem(TOKEN_KEY) || '',
+  sessionUser: JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'),
   data: null,
   nav: 'projects',
   selectedProjectId: null,
@@ -67,6 +70,27 @@ function formatDateTimeAmPm(val) {
   return `${dd}/${mm}/${yyyy}, ${String(hours).padStart(2, '0')}:${mins} ${ampm}`;
 }
 
+function getPlanningEmails() {
+  try {
+    return JSON.parse(localStorage.getItem(PLANNING_ACCESS_KEY) || '[]').map(e => e.toLowerCase());
+  } catch (e) {
+    return [];
+  }
+}
+
+function hasPlanningOnlyAccess(u) {
+  if (!u || u.Role === 'Admin') return false;
+  return getPlanningEmails().includes(String(u.Email || '').toLowerCase());
+}
+
+function isPlanningRoute() {
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  const u = STATE.data && STATE.data.user ? STATE.data.user : STATE.sessionUser;
+  if (hasPlanningOnlyAccess(u)) return true;
+  return path.endsWith('/planning') || hash.includes('planning');
+}
+
 (function checkRedirectHash() {
   if (window.location.hash && window.location.hash.includes('id_token=')) {
     const params = new URLSearchParams(window.location.hash.substring(1));
@@ -82,12 +106,16 @@ function formatDateTimeAmPm(val) {
 window.onload = () => {
   if (typeof hydrateStaticIcons === 'function') hydrateStaticIcons();
   const cached = localStorage.getItem(CACHE_KEY);
-  if (cached && STATE.idToken) {
+  if (cached && (STATE.idToken || STATE.sessionUser)) {
     STATE.data = JSON.parse(cached);
+    if (typeof loadLocalChatHistory === 'function') STATE.chat = loadLocalChatHistory();
     bootUI(false);
   }
-  if (STATE.idToken) refreshFromServer(true, !cached);
-  else initGoogleButton();
+  if (STATE.idToken) {
+    refreshFromServer(true, !cached);
+  } else if (!STATE.sessionUser) {
+    initGoogleButton();
+  }
 };
 
 function launchGoogleOAuthPopup() {
@@ -175,13 +203,18 @@ async function refreshFromServer(checkPin = false, showOverlay = false) {
       return;
     }
     if (res.status !== 'ok') {
-      localStorage.removeItem(TOKEN_KEY);
-      document.getElementById('loginStatus').innerText = res.message || 'Sign in again';
-      initGoogleButton();
+      if (!STATE.data) {
+        localStorage.removeItem(TOKEN_KEY);
+        document.getElementById('loginStatus').innerText = res.message || 'Sign in again';
+        initGoogleButton();
+      }
       return;
     }
     STATE.data = res.data;
+    STATE.sessionUser = res.data.user;
     localStorage.setItem(CACHE_KEY, JSON.stringify(STATE.data));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(STATE.sessionUser));
+    if (typeof loadLocalChatHistory === 'function') STATE.chat = loadLocalChatHistory();
     bootUI(checkPin);
   } catch (e) {
     setGlobalLoading(false);
@@ -208,10 +241,19 @@ function bootUI(checkPin) {
   document.getElementById('profName').innerText = u.Name;
   document.getElementById('profRole').innerText = `${u.Role} • ${u.Email}`;
 
+  const planningOnly = hasPlanningOnlyAccess(u);
+  const restrictedPlanningView = isPlanningRoute() && !planningOnly;
+
+  document.getElementById('leftDrawer').classList.toggle('hidden', planningOnly);
+  document.querySelectorAll('nav.bottom-nav, nav.md\\:hidden').forEach(n => n.classList.toggle('hidden', planningOnly));
+
   document.getElementById('navFinanceDrawer').classList.toggle('hidden', !u.Finance_Access);
   document.getElementById('navUsersDrawer').classList.toggle('hidden', u.Role !== 'Admin');
   document.getElementById('navLogsDrawer').classList.toggle('hidden', u.Role !== 'Admin');
   document.getElementById('navBackupDrawer').classList.toggle('hidden', u.Role !== 'Admin');
+
+  const menuBtn = document.querySelector('header button[onclick*="toggleDrawer"]');
+  if (menuBtn) menuBtn.classList.toggle('hidden', planningOnly || restrictedPlanningView);
 
   updateSyncBadge();
   render();
@@ -308,13 +350,19 @@ function closeAllMenus() {
   document.getElementById('profileMenu').classList.add('hidden');
 }
 function openNav(navKey) { STATE.nav = navKey; STATE.selectedProjectId = null; closeAllMenus(); render(); }
+function openPlanningPage() {
+  closeAllMenus();
+  STATE.selectedProjectId = null;
+  STATE.nav = 'planning';
+  render();
+}
 
 function inr(n) { return (n === null || n === undefined) ? '—' : '₹' + Number(n).toLocaleString('en-IN'); }
 
 function agreementBadge(ag) {
   const val = ag || 'Proposed';
   if (val === 'Agreed') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center gap-1">${ICONS.checkCircle}<span>Agreed</span></span>`;
-  if (val === 'Needs_Change') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Needs Change</span>`;
+  if (val === 'Disagreed' || val === 'Needs_Change') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Disagreed</span>`;
   return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${val}</span>`;
 }
 
@@ -322,6 +370,11 @@ function render() {
   const el = document.getElementById('mainView');
   if (!STATE.data) return;
   highlightNav();
+
+  if (STATE.nav === 'planning' || hasPlanningOnlyAccess(STATE.data.user)) {
+    return renderPlanningPage(el, hasPlanningOnlyAccess(STATE.data.user));
+  }
+
   if (STATE.selectedProjectId) return renderProjectDrilldown(el, STATE.selectedProjectId);
   switch (STATE.nav) {
     case 'projects': renderProjectsTab(el); break;
@@ -336,15 +389,75 @@ function render() {
   }
 }
 
+function renderPlanningPage(el, lockedPlanningUser) {
+  const d = STATE.data, u = d.user;
+  const shareUrl = `${window.location.origin}/planning`;
+
+  let html = `
+    <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-extrabold text-stone-900">Planning Space</h2>
+        <p class="text-xs text-stone-500">Projects, dates, family comments & agreement decisions</p>
+      </div>
+      ${!lockedPlanningUser ? `
+        <div class="flex items-center gap-2">
+          <button onclick="navigator.clipboard && navigator.clipboard.writeText('${shareUrl}')" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-bold text-stone-700 hover:bg-stone-50 cursor-pointer">${shareUrl}</button>
+          <button onclick="STATE.nav='projects';render()" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">Main Panel</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  if (STATE.selectedProjectId) {
+    const p = d.projects.find(x => x.Project_ID === STATE.selectedProjectId);
+    const pTasks = d.tasks.filter(t => t.Project_ID === STATE.selectedProjectId);
+    html += `
+      <div class="flex items-center justify-between mb-3">
+        ${!lockedPlanningUser ? `<button onclick="STATE.selectedProjectId=null;render()" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-700 cursor-pointer">Projects</button>` : `<div></div>`}
+        ${u.Edit_Access ? `<button onclick="openTaskModal('${p.Project_ID}')" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">+ Task</button>` : ''}
+      </div>
+      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm mb-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-crimson uppercase">${p.Project_ID}</span>
+          <span class="inline-flex items-center gap-1 text-xs font-semibold text-stone-500">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></span>
+        </div>
+        <h3 class="text-lg font-extrabold text-stone-900 mt-1">${p.Project_Name}</h3>
+      </div>
+      <div class="space-y-2.5">${pTasks.map(t => renderCollaborativeTaskCard(t, u)).join('')}</div>
+    `;
+    el.innerHTML = html;
+    return;
+  }
+
+  html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">`;
+  d.projects.forEach(p => {
+    const pTasks = d.tasks.filter(t => t.Project_ID === p.Project_ID);
+    html += `
+      <div onclick="STATE.selectedProjectId='${p.Project_ID}';render()" class="bg-white border border-stone-200 hover:border-crimson/50 rounded-2xl p-4 shadow-sm cursor-pointer transition">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-crimsonSoft text-crimson text-[11px] font-extrabold">${p.Project_ID}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-goldSoft text-gold text-[11px] font-bold">${pTasks.length} Tasks</span>
+        </div>
+        <div class="text-base font-extrabold text-stone-900">${p.Project_Name}</div>
+        <div class="mt-2 inline-flex items-center gap-1 text-xs text-stone-500">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></div>
+      </div>
+    `;
+  });
+  el.innerHTML = html + `</div>`;
+}
+
 function renderProjectsTab(el) {
   const d = STATE.data, u = d.user;
   let html = `
     <div class="flex items-center justify-between mb-4">
       <div>
         <h2 class="text-xl font-extrabold text-stone-900">Wedding Projects</h2>
-        <p class="text-xs text-stone-500">Select a category to review tasks, dates & family comments</p>
+        <p class="text-xs text-stone-500">Tap any project to see tasks, dates & family comments</p>
       </div>
-      ${u.Role === 'Admin' ? `<button onclick="openNewProjectModal()" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow-sm hover:opacity-95 cursor-pointer">+ New Project</button>` : ''}
+      <div class="flex items-center gap-2">
+        ${u.Role === 'Admin' ? `<button onclick="openPlanningPage()" class="px-3.5 py-2 rounded-xl border border-stone-200 bg-white text-crimson text-xs font-bold hover:bg-crimsonSoft cursor-pointer">Planning Link</button>` : ''}
+        ${u.Role === 'Admin' ? `<button onclick="openNewProjectModal()" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow-sm hover:opacity-95 cursor-pointer">+ Project</button>` : ''}
+      </div>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
   `;
@@ -353,35 +466,18 @@ function renderProjectsTab(el) {
     const pTasks = d.tasks.filter(t => t.Project_ID === p.Project_ID);
     const totalT = pTasks.length;
     const agreedT = pTasks.filter(t => t.Agreement === 'Agreed').length;
-    const pct = totalT > 0 ? Math.round((agreedT / totalT) * 100) : 0;
 
     html += `
-      <div onclick="STATE.selectedProjectId='${p.Project_ID}';render()" class="bg-white border border-stone-200 hover:border-crimson/50 rounded-2xl p-4 shadow-sm cursor-pointer transition flex flex-col justify-between gap-3">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="px-2 py-0.5 rounded-md bg-crimsonSoft text-crimson text-[11px] font-extrabold">${p.Project_ID}</span>
-            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></span>
-          </div>
-          <div class="text-base font-extrabold text-stone-900 leading-snug">${p.Project_Name}</div>
+      <div onclick="STATE.selectedProjectId='${p.Project_ID}';render()" class="bg-white border border-stone-200 hover:border-crimson/50 rounded-2xl p-4 shadow-sm cursor-pointer transition flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-crimsonSoft text-crimson text-[11px] font-extrabold">${p.Project_ID}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-goldSoft text-gold text-[11px] font-bold">${totalT} Tasks • ${agreedT} Agreed</span>
         </div>
-
-        <div>
-          <div class="flex items-center justify-between text-[11px] font-semibold text-stone-600 mb-1">
-            <span>${totalT} Tasks</span>
-            <span class="text-emerald-700">${agreedT} Agreed (${pct}%)</span>
-          </div>
-          <div class="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-crimson to-gold rounded-full" style="width:${pct}%"></div>
-          </div>
+        <div class="text-base font-extrabold text-stone-900 leading-snug">${p.Project_Name}</div>
+        <div class="flex items-center justify-between text-xs text-stone-500 pt-1 border-t border-stone-100">
+          <span class="inline-flex items-center gap-1">${ICONS.calendar}<span>${formatDateOnly(p.Deadline)}</span></span>
+          <span class="text-crimson font-semibold">Open Tasks →</span>
         </div>
-
-        ${u.Finance_Access ? `
-          <div class="pt-2.5 border-t border-stone-100 grid grid-cols-3 gap-2 text-xs">
-            <div><span class="text-[10px] text-stone-400 block">Deal</span><strong class="text-stone-800">${inr(p.Deal)}</strong></div>
-            <div><span class="text-[10px] text-stone-400 block">Paid</span><strong class="text-emerald-700">${inr(p.Paid)}</strong></div>
-            <div><span class="text-[10px] text-stone-400 block">Balance</span><strong class="text-crimson">${inr(p.Balance)}</strong></div>
-          </div>
-        ` : ''}
       </div>
     `;
   });
@@ -427,7 +523,7 @@ function renderDateTimelineTab(el) {
   `;
   if (u.Role === 'Admin') {
     const names = [...new Set(d.users.map(x => x.Name))];
-    html += `<div class="flex gap-1.5 overflow-x-auto pb-2 mb-2">
+    html += `<div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-2 mb-2">
       <button onclick="STATE.personFilter='ALL';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.personFilter==='ALL'?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">All</button>
       ${names.map(n => `<button onclick="STATE.personFilter='${n}';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.personFilter===n?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">${n.split(' ')[0]}</button>`).join('')}
     </div>`;
@@ -467,18 +563,47 @@ function renderAgreedScheduleTab(el) {
         </div>
         <div class="text-sm font-bold text-stone-900 mt-2">${t.Title}</div>
         <div class="text-xs text-stone-500 mt-1 inline-flex items-center gap-1">${ICONS.user}<span>${t.Assigned_To} ${t.External_Helper ? '• ' + t.External_Helper : ''}</span></div>
-        ${t.Comments ? `<div class="mt-2 text-xs bg-stone-50 border border-stone-100 rounded-xl p-2 text-stone-700 flex items-start gap-1.5">${ICONS.comment}<span>${t.Comments}</span></div>` : ''}
+        ${t.Comments ? renderCommentAvatars(t.Comments) : ''}
       </div>
     `).join('') + `</div>`;
   }
   el.innerHTML = html;
 }
 
+function renderCommentAvatars(commentsStr) {
+  if (!commentsStr) return `<div class="text-xs text-stone-400">No comments yet</div>`;
+  const parts = String(commentsStr).split('|').map(s => s.trim()).filter(Boolean);
+  return `<div class="space-y-1.5">` + parts.map(part => {
+    const match = part.match(/^\[([^\]]+)\]:\s*(.*)$/);
+    const author = match ? match[1].trim() : 'Member';
+    const body = match ? match[2].trim() : part;
+    const initial = author.charAt(0).toUpperCase() || 'M';
+    const matchedUser = (STATE.data && STATE.data.users)
+      ? STATE.data.users.find(u => String(u.Name || '').toLowerCase().startsWith(author.toLowerCase()))
+      : null;
+    const avatarHtml = (matchedUser && matchedUser.picture)
+      ? `<img src="${matchedUser.picture}" class="w-6 h-6 rounded-full object-cover border border-gold shrink-0" alt="${author}" />`
+      : `<span class="w-6 h-6 rounded-full bg-crimsonSoft text-crimson border border-rose-200 text-[11px] font-extrabold flex items-center justify-center shrink-0">${initial}</span>`;
+
+    return `
+      <div class="flex items-start gap-2 bg-white border border-stone-100 rounded-xl px-2.5 py-1.5">
+        ${avatarHtml}
+        <div class="min-w-0 text-xs">
+          <span class="font-bold text-stone-900">${author}</span>
+          <span class="text-stone-700 ml-1">${body}</span>
+        </div>
+      </div>
+    `;
+  }).join('') + `</div>`;
+}
+
 function renderCollaborativeTaskCard(t, u) {
   const isAgreed = t.Agreement === 'Agreed';
+  const isDisagreed = t.Agreement === 'Disagreed' || t.Agreement === 'Needs_Change';
   const isDone = t.Status === 'Done';
   const who = t.External_Helper ? `${t.External_Helper} (${t.Assigned_To})` : t.Assigned_To;
   const waText = encodeURIComponent(`Vivah 2026 (${formatDateOnly(t.Due_Date)}): *${t.Title}* | ${t.Agreement || 'Proposed'} | ${who}`);
+
   return `
     <div class="bg-white border border-stone-200 rounded-2xl p-3.5 shadow-sm">
       <div class="flex items-start justify-between gap-2">
@@ -497,22 +622,40 @@ function renderCollaborativeTaskCard(t, u) {
           <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-600'}">${t.Status}</span>
         </div>
       </div>
+
       ${t.Notes ? `<div class="mt-2 text-xs text-stone-600 bg-ivory px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">${ICONS.pin}<span>${t.Notes}</span></div>` : ''}
+
       <div class="mt-2.5 bg-stone-50 border border-stone-100 rounded-xl p-2.5">
-        <div class="text-xs text-stone-700 leading-relaxed mb-2 flex items-start gap-1.5">${ICONS.comment}<span>${t.Comments ? t.Comments : '<span class="text-stone-400">No comments yet</span>'}</span></div>
+        <div class="text-[11px] font-bold text-stone-500 mb-1.5 flex items-center gap-1">${ICONS.comment}<span>Comments</span></div>
+        <div class="mb-2">${renderCommentAvatars(t.Comments)}</div>
         <div class="flex gap-1.5">
-          <input id="cmt_${t.Task_ID}" placeholder="Add comment..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') submitComment('${t.Task_ID}')" />
+          <input id="cmt_${t.Task_ID}" placeholder="Write your opinion..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') submitComment('${t.Task_ID}')" />
           <button onclick="submitComment('${t.Task_ID}')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold cursor-pointer">Post</button>
         </div>
       </div>
+
       <div class="mt-2.5 pt-2 border-t border-stone-100 flex flex-wrap items-center gap-1.5">
-        <button onclick="toggleAgreement('${t.Task_ID}', '${isAgreed ? 'Proposed' : 'Agreed'}')" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${isAgreed ? 'bg-emerald-100 text-emerald-800' : 'bg-crimson text-white'}">${ICONS.checkCircle}<span>${isAgreed ? 'Agreed' : 'Agree'}</span></button>
+        <button onclick="promptAgreementChange('${t.Task_ID}', 'Agreed')" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${isAgreed ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'}">${ICONS.checkCircle}<span>Agree</span></button>
+        <button onclick="promptAgreementChange('${t.Task_ID}', 'Disagreed')" class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${isDisagreed ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'}"><span>Disagree</span></button>
         ${u.Edit_Access ? `<button onclick="toggleTaskDone('${t.Task_ID}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer">${isDone ? 'Reopen' : 'Done'}</button>` : ''}
         ${u.Edit_Access ? `<button onclick="openEditTaskModal('${t.Task_ID}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50 inline-flex items-center gap-1 cursor-pointer">${ICONS.edit}<span>Edit</span></button>` : ''}
         <a href="https://wa.me/?text=${waText}" target="_blank" class="px-2.5 py-1 rounded-lg border border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 inline-flex items-center gap-1">${ICONS.share}<span>Share</span></a>
       </div>
     </div>
   `;
+}
+
+function promptAgreementChange(taskId, nextAgreement) {
+  const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
+  const label = nextAgreement === 'Agreed' ? 'Agree' : 'Disagree';
+  showModal(`
+    <h3 class="text-base font-extrabold text-crimson mb-1.5">Confirm ${label}</h3>
+    <p class="text-xs text-stone-600 leading-relaxed mb-4">Mark "<strong>${t ? t.Title : taskId}</strong>" as <strong>${label}</strong>?</p>
+    <div class="flex gap-2 justify-end">
+      <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-bold text-stone-700 cursor-pointer">Cancel</button>
+      <button onclick="closeModal(); toggleAgreement('${taskId}', '${nextAgreement}')" class="px-4 py-2 rounded-xl ${nextAgreement === 'Agreed' ? 'bg-emerald-700' : 'bg-red-600'} text-white text-xs font-bold cursor-pointer">Confirm ${label}</button>
+    </div>
+  `);
 }
 
 function renderInvitesTab(el) {
@@ -524,7 +667,7 @@ function renderInvitesTab(el) {
       <div><div class="text-[11px] font-bold text-crimson uppercase">Invitations</div><div class="text-lg font-extrabold text-stone-900">${delivered} / ${total} Delivered</div></div>
       ${u.Edit_Access ? `<button onclick="openAddInviteModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">+ Guest</button>` : ''}
     </div>
-    <div class="flex gap-1.5 overflow-x-auto pb-2 mb-2">
+    <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-2 mb-2">
       ${['ALL', 'Center', 'North', 'West', 'East', 'South', 'Outstation'].map(dir => `<button onclick="STATE.dirFilter='${dir}';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.dirFilter===dir?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">${dir}</button>`).join('')}
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -559,9 +702,33 @@ function renderFinanceTab(el) {
 
 function renderUsersTab(el) {
   const users = STATE.data.users || [];
+  const planningEmails = getPlanningEmails();
   el.innerHTML = `
     <div class="mb-3"><h2 class="text-lg font-extrabold text-stone-900">Users & Access</h2></div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${users.map(u => `<div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-stone-900 truncate">${u.Name}</div><div class="text-xs text-stone-500 truncate">${u.Email}</div></div><select id="st_${u.Email}" class="px-2 py-1 text-xs border border-stone-200 rounded-lg bg-ivory"><option ${u.Status==='Approved'?'selected':''}>Approved</option><option ${u.Status==='Pending'?'selected':''}>Pending</option><option ${u.Status==='Blocked'?'selected':''}>Blocked</option></select></div><div class="flex items-center gap-4 my-3 text-xs text-stone-700"><label class="inline-flex items-center gap-1.5"><input type="checkbox" id="fa_${u.Email}" ${u.Finance_Access?'checked':''}/> Finance</label><label class="inline-flex items-center gap-1.5"><input type="checkbox" id="ea_${u.Email}" ${u.Edit_Access?'checked':''}/> Edit</label></div><button onclick="saveUser('${u.Email}')" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">Save</button></div>`).join('')}</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${users.map(u => {
+      const isPlanning = planningEmails.includes(String(u.Email || '').toLowerCase());
+      return `
+        <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-stone-900 truncate">${u.Name}</div>
+              <div class="text-xs text-stone-500 truncate">${u.Email}</div>
+            </div>
+            <select id="st_${u.Email}" class="px-2 py-1 text-xs border border-stone-200 rounded-lg bg-ivory">
+              <option ${u.Status==='Approved'?'selected':''}>Approved</option>
+              <option ${u.Status==='Pending'?'selected':''}>Pending</option>
+              <option ${u.Status==='Blocked'?'selected':''}>Blocked</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-3.5 my-3 text-xs text-stone-700">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="fa_${u.Email}" ${u.Finance_Access?'checked':''}/> Finance</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="ea_${u.Email}" ${u.Edit_Access?'checked':''}/> Edit</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="pa_${u.Email}" ${isPlanning?'checked':''}/> Planning</label>
+          </div>
+          <button onclick="saveUser('${u.Email}')" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold cursor-pointer">Save</button>
+        </div>
+      `;
+    }).join('')}</div>
   `;
 }
 
@@ -610,7 +777,7 @@ function submitTask() {
 }
 function openEditTaskModal(taskId) {
   const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
-  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">Edit ${taskId}</h3><input id="eT" value="${t.Title}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="eD" type="date" value="${String(t.Due_Date || '').slice(0, 10)}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><select id="eA" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option ${t.Agreement==='Draft'?'selected':''}>Draft</option><option ${t.Agreement==='Proposed'?'selected':''}>Proposed</option><option ${t.Agreement==='Agreed'?'selected':''}>Agreed</option><option ${t.Agreement==='Needs_Change'?'selected':''}>Needs_Change</option></select><select id="eS" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option ${t.Status==='Pending'?'selected':''}>Pending</option><option ${t.Status==='In Progress'?'selected':''}>In Progress</option><option ${t.Status==='Done'?'selected':''}>Done</option><option ${t.Status==='Cancelled'?'selected':''}>Cancelled</option></select><textarea id="eN" rows="2" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3">${t.Notes || ''}</textarea><button onclick="submitEditTask('${taskId}')" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">Update</button>`);
+  showModal(`<h3 class="text-base font-extrabold text-crimson mb-3">Edit ${taskId}</h3><input id="eT" value="${t.Title}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><input id="eD" type="date" value="${String(t.Due_Date || '').slice(0, 10)}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" /><select id="eA" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option ${t.Agreement==='Draft'?'selected':''}>Draft</option><option ${t.Agreement==='Proposed'?'selected':''}>Proposed</option><option ${t.Agreement==='Agreed'?'selected':''}>Agreed</option><option ${t.Agreement==='Disagreed'?'selected':''}>Disagreed</option></select><select id="eS" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option ${t.Status==='Pending'?'selected':''}>Pending</option><option ${t.Status==='In Progress'?'selected':''}>In Progress</option><option ${t.Status==='Done'?'selected':''}>Done</option><option ${t.Status==='Cancelled'?'selected':''}>Cancelled</option></select><textarea id="eN" rows="2" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3">${t.Notes || ''}</textarea><button onclick="submitEditTask('${taskId}')" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold cursor-pointer">Update</button>`);
 }
 function submitEditTask(taskId) {
   const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
@@ -651,7 +818,17 @@ function submitInvite() {
   executeServerAction({ action: 'addInvite', invite }, () => STATE.data.invitations.push({ ...invite, Invite_ID: 'NEW', Status: 'Pending' }), 'Adding guest...');
 }
 function saveUser(email) {
-  const target = { Email: email, Status: document.getElementById('st_' + email).value, Finance_Access: document.getElementById('fa_' + email).checked, Edit_Access: document.getElementById('ea_' + email).checked };
+  const planningChecked = document.getElementById('pa_' + email).checked;
+  const list = getPlanningEmails().filter(e => e !== email.toLowerCase());
+  if (planningChecked) list.push(email.toLowerCase());
+  localStorage.setItem(PLANNING_ACCESS_KEY, JSON.stringify(list));
+
+  const target = {
+    Email: email,
+    Status: document.getElementById('st_' + email).value,
+    Finance_Access: document.getElementById('fa_' + email).checked,
+    Edit_Access: document.getElementById('ea_' + email).checked
+  };
   executeServerAction({ action: 'updateUser', target }, null, 'Updating access...');
 }
 function openPinSetup() {
