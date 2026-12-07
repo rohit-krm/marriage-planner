@@ -8,502 +8,269 @@
   <meta name="theme-color" content="#881337" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23881337'/%3E%3Cstop offset='100%25' stop-color='%23B45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ccircle cx='25' cy='32' r='11' fill='none' stroke='%23FDE68A' stroke-width='3.5'/%3E%3Ccircle cx='39' cy='32' r='11' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M32 16l2 4 4 2-4 2-2 4-2-4-4-2 4-2z' fill='%23FDE68A'/%3E%3C/svg%3E" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #F8F7F5;
-      --surface: #FFFFFF;
-      --primary: #881337;
-      --primary-light: #FFF1F2;
-      --gold: #B45309;
-      --gold-soft: #FEF3C7;
-      --text: #18181B;
-      --muted: #71717A;
-      --border: #E4E4E7;
-      --success: #15803D;
-      --success-bg: #DCFCE7;
-      --warn: #B45309;
-      --warn-bg: #FEF3C7;
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.08);
-      --scale: 1;
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Roboto', 'sans-serif'] },
+          colors: {
+            crimson: '#881337',
+            crimsonDark: '#5F0D26',
+            crimsonSoft: '#FFF1F2',
+            gold: '#B45309',
+            goldSoft: '#FEF3C7',
+            ivory: '#FAF7F4'
+          }
+        }
+      }
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  </script>
+  <style>
+    :root { --scale: 1; }
+    html { font-size: calc(14.5px * var(--scale)); }
+    body {
+      background-color: #FAF7F4;
+      color: #18181B;
       -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
     }
-    html { font-size: calc(14.5px * var(--scale)); }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      max-width: 520px;
-      margin: 0 auto;
-      min-height: 100vh;
-      padding-bottom: 84px;
-      box-shadow: 0 0 35px rgba(0, 0, 0, 0.04);
-      position: relative;
-    }
-
-    .hidden { display: none !important; }
-
-    /* Spinners */
     .spinner {
-      width: 24px;
-      height: 24px;
+      width: 26px; height: 26px;
       border: 3px solid rgba(136, 19, 55, 0.16);
-      border-top-color: var(--primary);
+      border-top-color: #881337;
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
       display: inline-block;
     }
-    .spinner-dark-sm {
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(136, 19, 55, 0.2);
-      border-top-color: var(--primary);
+    .spinner-sm {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(136, 19, 55, 0.22);
+      border-top-color: #881337;
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
       display: inline-block;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .global-loader {
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(3px);
-      z-index: 300;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    /* Clean Login Screen */
-    .full-screen {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(180deg, #FDF8F6 0%, #F8F7F5 100%);
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-    .login-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 32px 24px;
-      width: 100%;
-      max-width: 360px;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .wedding-emblem {
-      width: 68px;
-      height: 68px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #881337 0%, #B45309 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 24px rgba(136, 19, 55, 0.22);
-    }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 11px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 1rem;
-      color: var(--text);
-    }
-    .header-title { font-weight: 800; font-size: 1.08rem; color: var(--primary); letter-spacing: -0.02em; }
-    .sync-pill {
-      font-size: 0.68rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 99px;
-      background: var(--success-bg);
-      color: var(--success);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      margin-top: 2px;
-    }
-    .sync-pill.offline { background: var(--warn-bg); color: var(--warn); }
-    .avatar-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 2px solid var(--gold);
-      overflow: hidden;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* Left Drawer */
-    .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 90; }
-    .drawer {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 270px;
-      background: var(--surface);
-      z-index: 100;
-      padding: 20px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transform: translateX(-100%);
+    /* Responsive Sidebar (Fixed on Desktop md+, Slide-out Drawer on Mobile) */
+    .sidebar-panel {
       transition: transform 0.22s ease;
-      border-right: 1px solid var(--border);
     }
-    .drawer.open { transform: translateX(0); }
-    .drawer-header {
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    @media (max-width: 767px) {
+      .sidebar-panel {
+        position: fixed;
+        top: 0; bottom: 0; left: 0;
+        width: 272px;
+        z-index: 90;
+        transform: translateX(-100%);
+      }
+      .sidebar-panel.open { transform: translateX(0); }
     }
-    .drawer-item {
-      padding: 11px 13px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 500;
-      font-size: 0.9rem;
-      cursor: pointer;
-      color: var(--text);
-      margin-bottom: 4px;
-      position: relative;
-    }
-    .drawer-item:hover { background: #F4F4F5; }
-    .drawer-item.selected {
-      background: var(--primary-light);
-      color: var(--primary);
+    .nav-active {
+      background: linear-gradient(90deg, #FFF1F2 0%, #FFFBEB 100%);
+      color: #881337;
       font-weight: 700;
+      border-color: #FECDD3;
     }
-    .drawer-item.selected::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 7px;
-      bottom: 7px;
-      width: 3.5px;
-      border-radius: 0 4px 4px 0;
-      background: var(--primary);
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
     }
-
-    .profile-menu {
-      position: fixed;
-      top: 60px;
-      right: 16px;
-      width: 245px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow-md);
-      z-index: 100;
-      padding: 14px;
-    }
-
-    /* Cards & Layout */
-    .container { padding: 14px 16px; }
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; }
-    .section-head h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .kpi-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--gold);
-      border-radius: 12px;
-      padding: 10px;
-    }
-    .kpi-label { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 0.96rem; font-weight: 800; margin-top: 3px; }
-
-    .prog-track { height: 6px; background: #E4E4E7; border-radius: 99px; overflow: hidden; margin: 8px 0; }
-    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); border-radius: 99px; }
-
-    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
-    .pill-row::-webkit-scrollbar { display: none; }
-    .pill {
-      padding: 6px 12px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .badge { font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
-    .b-done { background: var(--success-bg); color: var(--success); }
-    .b-pending { background: var(--gold-soft); color: var(--warn); }
-
-    .btn { padding: 8px 14px; border-radius: 10px; border: none; font-weight: 600; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 8px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.88rem;
-      margin-bottom: 10px;
-      background: var(--surface);
-      color: var(--text);
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
-    textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
-
-    /* Bottom Navigation */
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      max-width: 520px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 6px 10px;
-      z-index: 50;
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 5px 4px;
-      border-radius: 10px;
-    }
-    .nav-btn.active { color: var(--primary); background: var(--primary-light); font-weight: 700; }
-    .nav-btn span.ico { font-size: 1.15rem; }
-
-    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 150; display: flex; align-items: flex-end; justify-content: center; }
-    .modal-box { background: var(--surface); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px 16px 28px; max-height: 88vh; overflow-y: auto; }
-
-    .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding: 4px 0 12px; }
-    .msg { padding: 10px 13px; border-radius: 14px; font-size: 0.86rem; line-height: 1.45; max-width: 88%; display: flex; align-items: center; gap: 8px; }
-    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
-    .msg.ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; flex-direction: column; align-items: flex-start; }
-
-    @media print { header, nav.bottom-nav { display: none !important; } body { max-width: 100%; background: #fff; } }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
 <!-- GLOBAL LOADING OVERLAY -->
-<div id="globalLoader" class="global-loader hidden">
-  <div class="spinner" style="width:34px; height:34px;"></div>
-  <div id="globalLoaderText" style="font-size:0.84rem; font-weight:600; color:var(--primary);">Loading...</div>
+<div id="globalLoader" class="hidden fixed inset-0 z-50 bg-white/75 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2.5">
+  <div class="spinner w-9 h-9"></div>
+  <div id="globalLoaderText" class="text-sm font-semibold text-crimson">Syncing...</div>
 </div>
 
-<!-- 1. CLEAN LOGIN SCREEN -->
-<div id="loginScreen" class="full-screen">
-  <div class="login-card">
-    <div class="wedding-emblem">
-      <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
+<!-- 1. LOGIN SCREEN -->
+<div id="loginScreen" class="fixed inset-0 z-40 bg-gradient-to-b from-[#FDF6F4] to-[#FAF7F4] flex items-center justify-center p-5">
+  <div class="bg-white border border-stone-200 rounded-3xl p-8 w-full max-w-sm shadow-xl text-center flex flex-col items-center">
+    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-crimson to-gold flex items-center justify-center shadow-lg mb-4">
+      <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
         <circle cx="24" cy="34" r="12" stroke="#FDE68A" stroke-width="3.5"/>
         <circle cx="40" cy="34" r="12" stroke="#FFFFFF" stroke-width="3.5"/>
         <path d="M32 11L34.2 16.8L40 19L34.2 21.2L32 27L29.8 21.2L24 19L29.8 16.8L32 11Z" fill="#FDE68A"/>
       </svg>
     </div>
-    <div style="font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); margin-bottom:4px;">Shubh Vivah Portal</div>
-    <h2 id="loginAppTitle" style="font-size:1.55rem; font-weight:800; color:var(--primary); letter-spacing:-0.02em; margin-bottom:6px;">Vivah 2026</h2>
-    <p style="color:var(--muted); font-size:0.85rem; line-height:1.45; max-width:270px; margin-bottom:22px;">
-      Private Family Wedding Planner, Invitations & Expense Manager
+    <span class="text-[11px] font-bold tracking-widest uppercase text-gold mb-1">Shubh Vivah Portal</span>
+    <h1 id="loginAppTitle" class="text-2xl font-extrabold text-crimson tracking-tight mb-1.5">Vivah 2026</h1>
+    <p class="text-xs text-stone-500 leading-relaxed max-w-[260px] mb-6">
+      Family Collaboration, Date-Wise Schedule, Invitations & Expense Manager
     </p>
-    <div id="googleBtnWrap" style="min-height:46px; display:flex; align-items:center; justify-content:center;">
+    <div id="googleBtnWrap" class="min-h-[44px] flex items-center justify-center">
       <div class="spinner"></div>
     </div>
-    <p id="loginStatus" style="margin-top:14px; font-size:0.8rem; color:var(--muted);">Loading Google Sign-In...</p>
+    <p id="loginStatus" class="mt-3.5 text-xs text-stone-500">Loading Google Sign-In...</p>
   </div>
 </div>
 
 <!-- 2. PENDING APPROVAL -->
-<div id="pendingScreen" class="full-screen hidden">
-  <div class="login-card">
-    <div style="font-size:2.6rem; margin-bottom:10px;">🔒</div>
-    <h3 style="font-size:1.25rem; font-weight:800; color:var(--primary); margin-bottom:8px;">Approval Pending</h3>
-    <p id="pendingText" style="color:var(--muted); font-size:0.85rem; line-height:1.45; margin-bottom:18px;"></p>
-    <button class="btn btn-outline" onclick="logoutUser()">Switch Account</button>
+<div id="pendingScreen" class="hidden fixed inset-0 z-40 bg-ivory flex items-center justify-center p-5">
+  <div class="bg-white border border-stone-200 rounded-3xl p-7 w-full max-w-sm shadow-lg text-center">
+    <div class="text-4xl mb-2">🔒</div>
+    <h2 class="text-lg font-extrabold text-crimson mb-1.5">Approval Pending</h2>
+    <p id="pendingText" class="text-xs text-stone-500 leading-relaxed mb-5"></p>
+    <button onclick="logoutUser()" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50">Switch Account</button>
   </div>
 </div>
 
 <!-- 3. PIN LOCK -->
-<div id="pinScreen" class="full-screen hidden">
-  <div class="login-card">
-    <div style="font-size:2.4rem; margin-bottom:10px;">🛡️</div>
-    <h3 style="font-size:1.2rem; font-weight:800; color:var(--primary); margin-bottom:6px;">Enter 4-Digit App PIN</h3>
-    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">Protected Family Session</p>
-    <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="max-width:150px; text-align:center; font-size:1.35rem; letter-spacing:8px;" />
-    <button class="btn btn-primary" style="width:150px;" onclick="verifyPin()">Unlock</button>
-    <p id="pinError" style="color:#B91C1C; font-size:0.8rem; margin-top:10px;"></p>
+<div id="pinScreen" class="hidden fixed inset-0 z-40 bg-ivory flex items-center justify-center p-5">
+  <div class="bg-white border border-stone-200 rounded-3xl p-7 w-full max-w-sm shadow-lg text-center flex flex-col items-center">
+    <div class="text-3xl mb-2">🛡️</div>
+    <h2 class="text-lg font-extrabold text-crimson mb-1">Enter 4-Digit PIN</h2>
+    <p class="text-xs text-stone-500 mb-4">Protected Family Session</p>
+    <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" class="w-40 text-center text-xl tracking-[0.4em] px-3 py-2.5 border border-stone-300 rounded-xl mb-3 focus:outline-none focus:border-crimson" />
+    <button onclick="verifyPin()" class="w-40 py-2.5 rounded-xl bg-crimson text-white text-sm font-bold shadow">Unlock</button>
+    <p id="pinError" class="text-xs text-red-600 mt-2"></p>
   </div>
 </div>
 
-<!-- MAIN APP -->
-<div id="appShell" class="hidden">
-  <header>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
-      <div>
-        <div class="header-title" id="headerAppName">Vivah 2026</div>
-        <div id="syncBadge" class="sync-pill" onclick="syncOfflineQueue()">● Live Synced</div>
-      </div>
-    </div>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <button class="icon-btn" id="refreshBtn" title="Sync Now" onclick="refreshFromServer(false, true)">↻</button>
-      <div class="avatar-btn" id="avatarBtn" onclick="toggleProfileMenu()">R</div>
-    </div>
-  </header>
+<!-- MAIN RESPONSIVE SHELL (Desktop Sidebar + Mobile Drawer + Bottom Nav) -->
+<div id="appShell" class="hidden flex-1 flex flex-col md:flex-row min-h-screen">
 
-  <div id="drawerOverlay" class="overlay hidden" onclick="closeAllMenus()"></div>
-  <aside id="leftDrawer" class="drawer">
+  <!-- Mobile Backdrop -->
+  <div id="drawerOverlay" onclick="closeAllMenus()" class="hidden fixed inset-0 z-[85] bg-black/40 md:hidden"></div>
+
+  <!-- Left Sidebar (Core Navigation) -->
+  <aside id="leftDrawer" class="sidebar-panel no-print bg-white border-r border-stone-200 md:w-64 md:shrink-0 flex flex-col justify-between p-4">
     <div>
-      <div class="drawer-header">
-        <div style="width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg, var(--primary), var(--gold)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1rem;">💍</div>
-        <div>
-          <div style="font-weight:700; color:var(--primary); font-size:0.95rem;">Vivah 2026</div>
-          <div style="font-size:0.72rem; color:var(--muted);">Navigation & Tools</div>
+      <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-stone-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson to-gold flex items-center justify-center text-white text-base shadow-sm">💍</div>
+          <div>
+            <div class="text-sm font-extrabold text-crimson">Vivah 2026</div>
+            <div class="text-[11px] text-stone-400">Workspace Menu</div>
+          </div>
         </div>
+        <button onclick="closeAllMenus()" class="md:hidden w-8 h-8 rounded-lg border border-stone-200 text-stone-500 flex items-center justify-center">✕</button>
       </div>
-      <div class="drawer-item" data-drawer="home" onclick="switchTab('home');closeAllMenus()">🏠 Home & Tasks</div>
-      <div class="drawer-item" data-drawer="projects" onclick="switchTab('projects');closeAllMenus()">📁 Wedding Projects</div>
-      <div class="drawer-item" data-drawer="invites" onclick="switchTab('invites');closeAllMenus()">💌 Guest Invitations</div>
-      <div class="drawer-item" id="navFinanceDrawer" data-drawer="finance" onclick="openDrawerTab('finance')">💰 Money Ledger</div>
-      <div class="drawer-item" id="navLogsDrawer" data-drawer="logs" onclick="openDrawerTab('logs')">📜 Activity History</div>
-      <div class="drawer-item" id="navUsersDrawer" data-drawer="users" onclick="openDrawerTab('users')">🔐 Users & Access</div>
-      <div style="height:1px; background:var(--border); margin:10px 0;"></div>
-      <div class="drawer-item" onclick="printReport()">📄 Print Timestamp Report</div>
-      <div class="drawer-item" id="navBackupDrawer" onclick="backupNow()">☁️ Backup to Drive Now</div>
+
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mb-1.5">Core Views</div>
+      <button data-nav="projects" onclick="openNav('projects')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span>📁</span><span>Projects</span>
+      </button>
+      <button data-nav="timeline" onclick="openNav('timeline')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span>📅</span><span>By Date</span>
+      </button>
+      <button data-nav="agreed" onclick="openNav('agreed')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span>✅</span><span>Agreed Schedule</span>
+      </button>
+      <button data-nav="invites" onclick="openNav('invites')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span>💌</span><span>Invitations</span>
+      </button>
+      <button data-nav="ai" onclick="openNav('ai')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span>✨</span><span>AI Helper</span>
+      </button>
+
+      <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2.5 mt-3 mb-1.5">Records & Admin</div>
+      <button id="navFinanceDrawer" data-nav="finance" onclick="openNav('finance')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span>💰</span><span>Money Ledger</span>
+      </button>
+      <button id="navUsersDrawer" data-nav="users" onclick="openNav('users')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span>🔐</span><span>Users & Access</span>
+      </button>
+      <button id="navLogsDrawer" data-nav="logs" onclick="openNav('logs')" class="nav-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 border border-transparent mb-1 text-left transition">
+        <span>📜</span><span>Activity Logs</span>
+      </button>
+      <button onclick="printReport()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 mb-1 text-left">
+        <span>📄</span><span>Print Report</span>
+      </button>
+      <button id="navBackupDrawer" onclick="backupNow()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 text-left">
+        <span>☁️</span><span>Drive Backup</span>
+      </button>
     </div>
-    <div style="font-size:0.72rem; color:var(--muted); padding-top:10px; border-top:1px solid var(--border);">
-      Auto-Backup: Midnight Daily
+
+    <div class="pt-3 border-t border-stone-100 text-[11px] text-stone-400">
+      Daily Backup: Scheduled 12:00 AM
     </div>
   </aside>
 
-  <div id="profileMenu" class="profile-menu hidden">
-    <div style="font-weight:700; font-size:0.92rem;" id="profName">-</div>
-    <div style="font-size:0.74rem; color:var(--muted); margin-bottom:10px;" id="profRole">-</div>
-    <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-top:1px solid var(--border);">
-      <span style="font-size:0.82rem; font-weight:600;">Text Size</span>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-outline btn-sm" onclick="adjustScale(-0.08)">A-</button>
-        <button class="btn btn-outline btn-sm" onclick="adjustScale(0.08)">A+</button>
+  <!-- Right Column: Top Header + Main Content + Mobile Bottom Bar -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
+    <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 px-4 py-2.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleDrawer(true)" class="md:hidden w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700">☰</button>
+        <div>
+          <div id="headerAppName" class="text-base font-extrabold text-crimson leading-tight">Vivah 2026</div>
+          <button id="syncBadge" onclick="syncOfflineQueue()" class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">● Live Synced</button>
+        </div>
       </div>
-    </div>
-    <div style="padding:8px 0; border-top:1px solid var(--border);">
-      <button class="btn btn-outline btn-sm" style="width:100%;" onclick="openPinSetup()">🛡️ Set 4-Digit PIN</button>
-    </div>
-    <div style="padding-top:8px; border-top:1px solid var(--border);">
-      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="logoutUser()">Sign Out</button>
-    </div>
+
+      <div class="flex items-center gap-2 relative">
+        <button id="refreshBtn" onclick="refreshFromServer(false, true)" title="Refresh Data" class="w-9 h-9 rounded-xl border border-stone-200 bg-ivory flex items-center justify-center text-stone-700 hover:bg-stone-100">↻</button>
+        <button id="avatarBtn" onclick="toggleProfileMenu()" class="w-9 h-9 rounded-full border-2 border-gold bg-crimson text-white font-bold text-xs overflow-hidden flex items-center justify-center">R</button>
+
+        <!-- Profile Dropdown -->
+        <div id="profileMenu" class="hidden absolute right-0 top-12 w-64 bg-white border border-stone-200 rounded-2xl shadow-xl p-4 z-50">
+          <div id="profName" class="text-sm font-bold text-stone-900">-</div>
+          <div id="profRole" class="text-xs text-stone-500 mb-3">-</div>
+          <div class="flex items-center justify-between py-2 border-t border-stone-100">
+            <span class="text-xs font-semibold text-stone-700">Font Size</span>
+            <div class="flex gap-1.5">
+              <button onclick="adjustScale(-0.08)" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-bold">A-</button>
+              <button onclick="adjustScale(0.08)" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-bold">A+</button>
+            </div>
+          </div>
+          <div class="py-2 border-t border-stone-100">
+            <button onclick="openPinSetup()" class="w-full py-1.5 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">🛡️ Set 4-Digit PIN</button>
+          </div>
+          <div class="pt-2 border-t border-stone-100">
+            <button onclick="logoutUser()" class="w-full py-1.5 rounded-lg bg-crimson text-white text-xs font-bold">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic View Container -->
+    <main id="mainView" class="w-full max-w-4xl mx-auto px-4 py-4 flex-1"></main>
+
+    <!-- Mobile Bottom Bar (Quick Core Switcher) -->
+    <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 grid grid-cols-4 px-1 py-1.5">
+      <button data-tab="projects" onclick="openNav('projects')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500">
+        <span class="text-base">📁</span><span>Projects</span>
+      </button>
+      <button data-tab="timeline" onclick="openNav('timeline')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500">
+        <span class="text-base">📅</span><span>By Date</span>
+      </button>
+      <button data-tab="agreed" onclick="openNav('agreed')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500">
+        <span class="text-base">✅</span><span>Agreed</span>
+      </button>
+      <button data-tab="ai" onclick="openNav('ai')" class="b-tab flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold text-stone-500">
+        <span class="text-base">✨</span><span>AI Helper</span>
+      </button>
+    </nav>
   </div>
-
-  <main id="mainView" class="container"></main>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>Home</span></button>
-    <button class="nav-btn" data-tab="projects" onclick="switchTab('projects')"><span class="ico">📁</span><span>Projects</span></button>
-    <button class="nav-btn" data-tab="invites" onclick="switchTab('invites')"><span class="ico">💌</span><span>Invitations</span></button>
-    <button class="nav-btn" data-tab="ai" onclick="switchTab('ai')"><span class="ico">✨</span><span>AI Helper</span></button>
-  </nav>
 </div>
 
-<div id="modal" class="modal hidden" onclick="if(event.target===this) closeModal()">
-  <div class="modal-box" id="modalContent"></div>
+<!-- MODAL -->
+<div id="modal" onclick="if(event.target===this) closeModal()" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modalContent" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto border-t-4 border-gold shadow-2xl"></div>
 </div>
 
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby7CvtOC7Ho2nGxwmnZiaXUkHBQ3BaSWcfSyAkimXYZaf8vj8E8auzBbdfZhul7v2UO/exec';
-
-  // Exact Google Client ID verified from your Config endpoint response!
   const VERIFIED_CLIENT_ID = '31856310794-bs4ujmvpgbgkqmmvmruulodvlh4g10e3.apps.googleusercontent.com';
 
-  const CACHE_KEY = 'vivah_v7_cache';
-  const QUEUE_KEY = 'vivah_v7_queue';
-  const TOKEN_KEY = 'vivah_v7_token';
+  const CACHE_KEY = 'vivah_v8_cache';
+  const QUEUE_KEY = 'vivah_v8_queue';
+  const TOKEN_KEY = 'vivah_v8_token';
 
   let STATE = {
     idToken: localStorage.getItem(TOKEN_KEY) || '',
     data: null,
-    tab: 'home',
-    projectId: null,
+    nav: 'projects',
+    selectedProjectId: null,
     personFilter: 'ALL',
+    agreementFilter: 'ALL',
     dirFilter: 'ALL',
     scale: parseFloat(localStorage.getItem('vivah_scale') || '1'),
     chat: []
@@ -518,20 +285,19 @@
   window.addEventListener('online', () => { updateSyncBadge(); syncOfflineQueue(); });
   window.addEventListener('offline', () => updateSyncBadge());
 
-  function setGlobalLoading(show, text = 'Loading...') {
-    const el = document.getElementById('globalLoader');
+  function setGlobalLoading(show, text = 'Syncing...') {
     document.getElementById('globalLoaderText').innerText = text;
-    el.classList.toggle('hidden', !show);
+    document.getElementById('globalLoader').classList.toggle('hidden', !show);
   }
 
   function setSyncingState(isSyncing) {
     const b = document.getElementById('syncBadge');
-    const rBtn = document.getElementById('refreshBtn');
+    const r = document.getElementById('refreshBtn');
     if (isSyncing) {
-      b.innerHTML = `<span class="spinner-dark-sm"></span> Syncing...`;
-      if (rBtn) rBtn.innerHTML = `<span class="spinner-dark-sm"></span>`;
+      b.innerHTML = `<span class="spinner-sm"></span> Syncing...`;
+      if (r) r.innerHTML = `<span class="spinner-sm"></span>`;
     } else {
-      if (rBtn) rBtn.innerText = '↻';
+      if (r) r.innerText = '↻';
       updateSyncBadge();
     }
   }
@@ -571,14 +337,13 @@
     btnWrap.innerHTML = '<div class="spinner"></div>';
     statusEl.innerText = 'Loading Google Sign-In...';
 
-    const gsiReady = await waitForGoogleGSI();
-    if (!gsiReady) {
-      btnWrap.innerHTML = `<button class="btn btn-primary" onclick="location.reload()">↻ Reload Page</button>`;
-      statusEl.innerText = 'Google Sign-In failed to load. Check internet.';
+    const ready = await waitForGoogleGSI();
+    if (!ready) {
+      btnWrap.innerHTML = `<button onclick="location.reload()" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-bold">↻ Reload</button>`;
+      statusEl.innerText = 'Google Sign-In failed to load.';
       return;
     }
 
-    // Render Google button immediately using the verified Client ID (no blocking network call before login)
     btnWrap.innerHTML = '';
     statusEl.innerText = 'Sign in with your approved family Gmail';
 
@@ -597,15 +362,12 @@
       theme: 'filled_blue',
       size: 'large',
       shape: 'pill',
-      width: 260
+      width: 250
     });
 
-    // Silently refresh appName in background
     fetch(APPS_SCRIPT_URL + '?t=' + Date.now())
       .then(r => r.json())
-      .then(cfg => {
-        if (cfg && cfg.appName) document.getElementById('loginAppTitle').innerText = cfg.appName;
-      })
+      .then(cfg => { if (cfg && cfg.appName) document.getElementById('loginAppTitle').innerText = cfg.appName; })
       .catch(() => {});
   }
 
@@ -621,7 +383,7 @@
   }
 
   async function refreshFromServer(checkPin = false, showOverlay = false) {
-    if (showOverlay) setGlobalLoading(true, 'Syncing wedding data...');
+    if (showOverlay) setGlobalLoading(true, 'Loading wedding data...');
     setSyncingState(true);
     try {
       const res = await api({ action: 'bootstrap' });
@@ -665,14 +427,14 @@
     document.getElementById('headerAppName').innerText = STATE.data.appName || 'Vivah 2026';
 
     const av = document.getElementById('avatarBtn');
-    av.innerHTML = u.picture ? `<img src="${u.picture}"/>` : (u.Name || 'U')[0].toUpperCase();
+    av.innerHTML = u.picture ? `<img src="${u.picture}" class="w-full h-full object-cover"/>` : (u.Name || 'U')[0].toUpperCase();
     document.getElementById('profName').innerText = u.Name;
     document.getElementById('profRole').innerText = `${u.Role} • ${u.Email}`;
 
-    document.getElementById('navFinanceDrawer').style.display = u.Finance_Access ? 'flex' : 'none';
-    document.getElementById('navLogsDrawer').style.display = u.Role === 'Admin' ? 'flex' : 'none';
-    document.getElementById('navUsersDrawer').style.display = u.Role === 'Admin' ? 'flex' : 'none';
-    document.getElementById('navBackupDrawer').style.display = u.Role === 'Admin' ? 'flex' : 'none';
+    document.getElementById('navFinanceDrawer').classList.toggle('hidden', !u.Finance_Access);
+    document.getElementById('navUsersDrawer').classList.toggle('hidden', u.Role !== 'Admin');
+    document.getElementById('navLogsDrawer').classList.toggle('hidden', u.Role !== 'Admin');
+    document.getElementById('navBackupDrawer').classList.toggle('hidden', u.Role !== 'Admin');
 
     updateSyncBadge();
     render();
@@ -694,7 +456,7 @@
   }
 
   function adjustScale(d) {
-    STATE.scale = Math.min(1.3, Math.max(0.85, +(STATE.scale + d).toFixed(2)));
+    STATE.scale = Math.min(1.25, Math.max(0.88, +(STATE.scale + d).toFixed(2)));
     localStorage.setItem('vivah_scale', STATE.scale);
     document.documentElement.style.setProperty('--scale', STATE.scale);
   }
@@ -711,7 +473,7 @@
       updateSyncBadge();
       return;
     }
-    if (showLoader) setGlobalLoading(true, 'Saving...');
+    if (showLoader) setGlobalLoading(true, 'Saving changes...');
     setSyncingState(true);
     api(payload).then(r => {
       setGlobalLoading(false);
@@ -736,367 +498,670 @@
   function updateSyncBadge() {
     const b = document.getElementById('syncBadge');
     const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
-    if (!navigator.onLine) { b.className = 'sync-pill offline'; b.innerText = `● Offline (${q.length})`; }
-    else if (q.length) { b.className = 'sync-pill offline'; b.innerText = `↻ Sync (${q.length})`; }
-    else { b.className = 'sync-pill'; b.innerText = '● Live Synced'; }
+    if (!navigator.onLine) {
+      b.className = 'mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+      b.innerText = `● Offline (${q.length})`;
+    } else if (q.length) {
+      b.className = 'mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+      b.innerText = `↻ Sync (${q.length})`;
+    } else {
+      b.className = 'mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
+      b.innerText = '● Live Synced';
+    }
   }
 
-  function highlightActiveNav() {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === STATE.tab));
-    document.querySelectorAll('.drawer-item[data-drawer]').forEach(item => {
-      item.classList.toggle('selected', item.dataset.drawer === STATE.tab);
+  function highlightNav() {
+    document.querySelectorAll('.nav-link').forEach(btn => {
+      btn.classList.toggle('nav-active', btn.dataset.nav === STATE.nav);
+    });
+    document.querySelectorAll('.b-tab').forEach(tab => {
+      const active = tab.dataset.tab === STATE.nav;
+      tab.classList.toggle('text-crimson', active);
+      tab.classList.toggle('bg-crimsonSoft', active);
+      tab.classList.toggle('font-bold', active);
     });
   }
 
-  function toggleDrawer(o) {
-    if (o) highlightActiveNav();
-    document.getElementById('leftDrawer').classList.toggle('open', o);
-    document.getElementById('drawerOverlay').classList.toggle('hidden', !o);
+  function toggleDrawer(open) {
+    document.getElementById('leftDrawer').classList.toggle('open', open);
+    document.getElementById('drawerOverlay').classList.toggle('hidden', !open);
   }
   function toggleProfileMenu() {
-    const m = document.getElementById('profileMenu');
-    const h = m.classList.contains('hidden');
-    closeAllMenus();
-    if (h) { m.classList.remove('hidden'); document.getElementById('drawerOverlay').classList.remove('hidden'); }
+    document.getElementById('profileMenu').classList.toggle('hidden');
   }
   function closeAllMenus() {
     document.getElementById('leftDrawer').classList.remove('open');
-    document.getElementById('profileMenu').classList.add('hidden');
     document.getElementById('drawerOverlay').classList.add('hidden');
+    document.getElementById('profileMenu').classList.add('hidden');
   }
-  function switchTab(t) { STATE.tab = t; STATE.projectId = null; render(); }
-  function openDrawerTab(t) { closeAllMenus(); STATE.tab = t; STATE.projectId = null; render(); }
-  function inr(n) { return (n === null || n === undefined) ? '—' : '₹' + Number(n).toLocaleString('en-IN'); }
+
+  function openNav(navKey) {
+    STATE.nav = navKey;
+    STATE.selectedProjectId = null;
+    closeAllMenus();
+    render();
+  }
+
+  function inr(n) {
+    return (n === null || n === undefined) ? '—' : '₹' + Number(n).toLocaleString('en-IN');
+  }
+
+  function agreementBadge(ag) {
+    const val = ag || 'Proposed';
+    if (val === 'Agreed') return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">✓ Agreed</span>`;
+    if (val === 'Needs_Change') return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">! Needs Change</span>`;
+    return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${val}</span>`;
+  }
 
   function render() {
     const el = document.getElementById('mainView');
     if (!STATE.data) return;
-    highlightActiveNav();
-    if (STATE.projectId) return renderProjectDetail(el, STATE.projectId);
-    if (STATE.tab === 'home') renderHome(el);
-    else if (STATE.tab === 'projects') renderProjects(el);
-    else if (STATE.tab === 'invites') renderInvites(el);
-    else if (STATE.tab === 'ai') renderAI(el);
-    else if (STATE.tab === 'finance') renderMoney(el);
-    else if (STATE.tab === 'logs') renderLogs(el);
-    else if (STATE.tab === 'users') renderUsers(el);
-  }
+    highlightNav();
 
-  function renderHome(el) {
-    const d = STATE.data, u = d.user;
-    let html = '';
-    if (u.Finance_Access) {
-      const deal = d.projects.reduce((s, p) => s + Number(p.Deal || 0), 0);
-      const paid = d.projects.reduce((s, p) => s + Number(p.Paid || 0), 0);
-      html += `<div class="kpi-grid">
-        <div class="kpi-box"><div class="kpi-label">Total Deal</div><div class="kpi-val">${inr(deal)}</div></div>
-        <div class="kpi-box"><div class="kpi-label">Paid</div><div class="kpi-val" style="color:var(--success)">${inr(paid)}</div></div>
-        <div class="kpi-box"><div class="kpi-label">Balance</div><div class="kpi-val" style="color:var(--primary)">${inr(deal - paid)}</div></div>
-      </div>`;
+    if (STATE.selectedProjectId) {
+      return renderProjectDrilldown(el, STATE.selectedProjectId);
     }
 
-    html += `<div class="section-head"><h3>Tasks</h3>${u.Edit_Access ? `<button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Add Task</button>` : ''}</div>`;
-    if (u.Role === 'Admin') {
-      const uniqueNames = [...new Set(d.users.map(x => x.Name))];
-      html += `<div class="pill-row">
-        <button class="pill ${STATE.personFilter==='ALL'?'active':''}" onclick="STATE.personFilter='ALL';render()">All</button>
-        ${uniqueNames.map(name => `<button class="pill ${STATE.personFilter===name?'active':''}" onclick="STATE.personFilter='${name}';render()">${name.split(' ')[0]}</button>`).join('')}
-      </div>`;
+    switch (STATE.nav) {
+      case 'projects': renderProjectsTab(el); break;
+      case 'timeline': renderDateTimelineTab(el); break;
+      case 'agreed': renderAgreedScheduleTab(el); break;
+      case 'invites': renderInvitesTab(el); break;
+      case 'ai': renderAiTab(el); break;
+      case 'finance': renderFinanceTab(el); break;
+      case 'users': renderUsersTab(el); break;
+      case 'logs': renderLogsTab(el); break;
+      default: renderProjectsTab(el);
     }
-
-    const list = STATE.personFilter === 'ALL' ? d.tasks : d.tasks.filter(t => t.Assigned_To === STATE.personFilter);
-    list.forEach(t => {
-      const done = t.Status === 'Done';
-      const who = t.External_Helper ? `${t.External_Helper} (Lead: ${t.Assigned_To})` : t.Assigned_To;
-      const wa = encodeURIComponent(`Vivah Task (${t.Project_ID}): *${t.Title}* | Due: ${t.Due_Date || 'ASAP'} | ${t.Notes || ''}`);
-      html += `<div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-          <div>
-            <div style="font-weight:700; ${done?'text-decoration:line-through;color:var(--muted)':''}">${t.Title}</div>
-            <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">${t.Project_ID} • 👤 ${who} ${t.Due_Date ? '• 📅 ' + String(t.Due_Date).slice(0,10) : ''}</div>
-            ${t.Notes ? `<div style="font-size:0.76rem; background:#F4F4F5; padding:5px 9px; border-radius:8px; margin-top:6px;">📝 ${t.Notes}</div>` : ''}
-          </div>
-          <span class="badge ${done?'b-done':'b-pending'}">${t.Status}</span>
-        </div>
-        <div style="display:flex; gap:6px; margin-top:10px; border-top:1px solid var(--border); padding-top:8px;">
-          ${u.Edit_Access ? `<button class="btn btn-outline btn-sm" onclick="toggleTask('${t.Task_ID}')">${done?'↩ Reopen':'✓ Done'}</button>` : ''}
-          ${u.Edit_Access ? `<button class="btn btn-outline btn-sm" onclick="openEditTask('${t.Task_ID}')">✏️ Edit</button>` : ''}
-          <a href="https://wa.me/?text=${wa}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none; color:var(--success);">📲 WhatsApp</a>
-        </div>
-      </div>`;
-    });
-    el.innerHTML = html;
   }
 
-  function renderProjects(el) {
+  // 1. PROJECTS TAB (High-level cards -> click to see tasks, dates, comments & agreement)
+  function renderProjectsTab(el) {
     const d = STATE.data, u = d.user;
-    let html = `<div class="section-head"><h3>Projects</h3>${u.Role==='Admin'?`<button class="btn btn-primary btn-sm" onclick="openNewProject()">+ New Project</button>`:''}</div>`;
+    let html = `
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">Projects</h2>
+          <p class="text-xs text-stone-500">Tap a project to view tasks, dates & team comments</p>
+        </div>
+        ${u.Role === 'Admin' ? `<button onclick="openNewProjectModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow-sm">+ Project</button>` : ''}
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    `;
+
     d.projects.forEach(p => {
-      const parts = String(p.Progress || '0/0').split('/');
-      const pct = Number(parts[1]) > 0 ? Math.round((Number(parts[0]) / Number(parts[1])) * 100) : 0;
-      html += `<div class="card" style="cursor:pointer;" onclick="STATE.projectId='${p.Project_ID}';render()">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.74rem; font-weight:700; color:var(--primary);">${p.Project_ID} • Due ${String(p.Deadline).slice(0,10)}</span>
-          <span class="badge b-pending">${p.Progress} Tasks</span>
+      const pTasks = d.tasks.filter(t => t.Project_ID === p.Project_ID);
+      const agreedCount = pTasks.filter(t => t.Agreement === 'Agreed').length;
+      html += `
+        <div onclick="STATE.selectedProjectId='${p.Project_ID}';render()" class="bg-white border border-stone-200 hover:border-crimson/40 rounded-2xl p-4 shadow-sm cursor-pointer transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold text-crimson uppercase tracking-wide">${p.Project_ID}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-gold border border-gold/20">${pTasks.length} Tasks • ${agreedCount} Agreed</span>
+            </div>
+            <div class="text-base font-bold text-stone-900 mb-1">${p.Project_Name}</div>
+            <div class="text-xs text-stone-500">📅 Target: ${String(p.Deadline || '').slice(0, 10) || 'TBD'}</div>
+          </div>
+          ${u.Finance_Access ? `
+            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
+              <span class="text-stone-500">Deal: <strong class="text-stone-800">${inr(p.Deal)}</strong></span>
+              <span class="text-emerald-700">Paid: <strong>${inr(p.Paid)}</strong></span>
+              <span class="text-crimson">Due: <strong>${inr(p.Balance)}</strong></span>
+            </div>
+          ` : ''}
         </div>
-        <div style="font-weight:700; font-size:1.02rem; margin:5px 0;">${p.Project_Name}</div>
-        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
-        ${u.Finance_Access ? `<div style="display:flex; justify-content:space-between; font-size:0.76rem; margin-top:6px;">
-          <span>Deal: <strong>${inr(p.Deal)}</strong></span>
-          <span style="color:var(--success)">Paid: <strong>${inr(p.Paid)}</strong></span>
-          <span style="color:var(--primary)">Due: <strong>${inr(p.Balance)}</strong></span>
-        </div>` : ''}
-      </div>`;
+      `;
     });
+
+    html += `</div>`;
     el.innerHTML = html;
   }
 
-  function renderProjectDetail(el, pid) {
+  // PROJECT DETAIL DRILLDOWN (Tasks, Dates, Comments & Agreement)
+  function renderProjectDrilldown(el, projectId) {
     const d = STATE.data, u = d.user;
-    const p = d.projects.find(x => x.Project_ID === pid);
-    const pTasks = d.tasks.filter(t => t.Project_ID === pid);
-    const pMoney = (d.money || []).filter(m => m.Project_ID === pid);
+    const p = d.projects.find(x => x.Project_ID === projectId);
+    const pTasks = d.tasks.filter(t => t.Project_ID === projectId);
 
-    let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <button class="btn btn-outline btn-sm" onclick="STATE.projectId=null;render()">← Back</button>
-      <strong style="color:var(--primary);">${p.Project_ID}</strong>
-    </div>
-    <div class="card">
-      <h2 style="font-size:1.12rem; font-weight:800;">${p.Project_Name}</h2>
-      <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Deadline: ${String(p.Deadline).slice(0,10)}</div>
-      ${u.Finance_Access ? `<div class="kpi-grid" style="margin-top:12px; margin-bottom:0;">
-        <div class="kpi-box"><div class="kpi-label">Deal</div><div class="kpi-val">${inr(p.Deal)}</div></div>
-        <div class="kpi-box"><div class="kpi-label">Paid</div><div class="kpi-val" style="color:var(--success)">${inr(p.Paid)}</div></div>
-        <div class="kpi-box"><div class="kpi-label">Balance</div><div class="kpi-val" style="color:var(--primary)">${inr(p.Balance)}</div></div>
-      </div>` : ''}
-    </div>
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h4 style="font-size:0.88rem; font-weight:700;">📝 Project Rules, Lists & Notes</h4>
-        ${u.Edit_Access ? `<button class="btn btn-primary btn-sm" onclick="savePrjNotes('${p.Project_ID}')">Save</button>` : ''}
+    let html = `
+      <div class="flex items-center justify-between mb-3">
+        <button onclick="STATE.selectedProjectId=null;render()" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-700">← All Projects</button>
+        ${u.Edit_Access ? `<button onclick="openTaskModal('${p.Project_ID}')" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold">+ Add Task</button>` : ''}
       </div>
-      <textarea id="notesBox" ${u.Edit_Access?'':'readonly'}>${p.Notes || ''}</textarea>
-    </div>
-    <div class="section-head"><h3>Tasks (${pTasks.length})</h3>${u.Edit_Access?`<button class="btn btn-primary btn-sm" onclick="openTaskModal('${p.Project_ID}')">+ Add</button>`:''}</div>
-    ${pTasks.map(t => `<div class="card" style="padding:11px 13px; display:flex; justify-content:space-between; align-items:center;">
-      <div><div style="font-weight:600; ${t.Status==='Done'?'text-decoration:line-through;color:var(--muted)':''}">${t.Title}</div><div style="font-size:0.72rem; color:var(--muted);">${t.Assigned_To}</div></div>
-      ${u.Edit_Access?`<button class="btn btn-outline btn-sm" onclick="toggleTask('${t.Task_ID}')">${t.Status==='Done'?'✓ Done':'Mark Done'}</button>`:`<span class="badge b-pending">${t.Status}</span>`}
-    </div>`).join('')}`;
 
-    if (u.Finance_Access) {
-      html += `<div class="section-head"><h3>Payments (${pMoney.length})</h3><button class="btn btn-primary btn-sm" onclick="openMoneyModal('${p.Project_ID}')">+ Record</button></div>
-      ${pMoney.map(m => `<div class="card" style="padding:11px 13px;">
-        <div style="display:flex; justify-content:space-between; font-weight:700;"><span>${m.Vendor} (${m.Type})</span><span style="color:var(--success)">${inr(m.Amount)}</span></div>
-        <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">${String(m.Date).slice(0,10)} • ${m.Mode} • By ${m.Paid_By}</div>
-        ${m.Receipt_URL ? `<a href="${m.Receipt_URL}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:6px; text-decoration:none;">🧾 View Receipt</a>` : ''}
-      </div>`).join('')}`;
+      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm mb-3">
+        <div class="text-[11px] font-bold text-crimson uppercase">${p.Project_ID}</div>
+        <h2 class="text-lg font-extrabold text-stone-900 mt-0.5">${p.Project_Name}</h2>
+        <div class="text-xs text-stone-500 mt-1">📅 Deadline: ${String(p.Deadline || '').slice(0, 10) || 'TBD'} • Progress: <strong>${p.Progress || '0/0'}</strong></div>
+        <div class="mt-3">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-stone-700">Project Notes & Rules</span>
+            ${u.Edit_Access ? `<button onclick="savePrjNotes('${p.Project_ID}')" class="px-2.5 py-1 rounded-lg bg-crimsonSoft text-crimson text-xs font-bold">Save Notes</button>` : ''}
+          </div>
+          <textarea id="notesBox" ${u.Edit_Access ? '' : 'readonly'} rows="2" class="w-full px-3 py-2 text-xs border border-stone-200 rounded-xl bg-ivory focus:outline-none focus:border-crimson">${p.Notes || ''}</textarea>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+    `;
+
+    if (!pTasks.length) {
+      html += `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">No tasks in this project yet.</div>`;
+    } else {
+      pTasks.forEach(t => html += renderCollaborativeTaskCard(t, u));
     }
+
+    html += `</div>`;
     el.innerHTML = html;
   }
 
-  function renderInvites(el) {
+  // 2. BY DATE TAB (Chronological Date-Wise Schedule with Team Comments & Agreement)
+  function renderDateTimelineTab(el) {
     const d = STATE.data, u = d.user;
-    const done = d.invitations.filter(i => i.Status === 'Delivered').length;
-    const total = d.invitations.length;
-    let html = `<div class="card" style="background:linear-gradient(135deg, #FFF1F2 0%, #FFFBEB 100%); border-color:#FECDD3;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div><div style="font-size:0.72rem; font-weight:700; color:var(--primary); letter-spacing:0.04em;">INVITATIONS (PRJ-01)</div><div style="font-size:1.12rem; font-weight:800; margin-top:2px;">${done} / ${total} Delivered</div></div>
-        <button class="btn btn-outline btn-sm" onclick="STATE.projectId='PRJ-01';render()">Print & Budget →</button>
+    const sorted = [...d.tasks].sort((a, b) => String(a.Due_Date || '9999-12-31').localeCompare(String(b.Due_Date || '9999-12-31')));
+
+    let html = `
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">By Date Schedule</h2>
+          <p class="text-xs text-stone-500">Date-wise plan so everyone sees what happens on which date</p>
+        </div>
+        ${u.Edit_Access ? `<button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow-sm">+ Add Item</button>` : ''}
       </div>
-      <div class="prog-track"><div class="prog-fill" style="width:${total?Math.round((done/total)*100):0}%"></div></div>
-    </div>
-    <div class="section-head"><h3>Guest Checklist</h3>${u.Edit_Access?`<button class="btn btn-primary btn-sm" onclick="openInviteModal()">+ Add Guest</button>`:''}</div>
-    <div class="pill-row">${['ALL','Center','North','West','East','South','Outstation'].map(dir => `<button class="pill ${STATE.dirFilter===dir?'active':''}" onclick="STATE.dirFilter='${dir}';render()">${dir}</button>`).join('')}</div>`;
+    `;
+
+    if (u.Role === 'Admin') {
+      const names = [...new Set(d.users.map(x => x.Name))];
+      html += `<div class="flex gap-1.5 overflow-x-auto pb-2 mb-2">
+        <button onclick="STATE.personFilter='ALL';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.personFilter==='ALL'?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">All Members</button>
+        ${names.map(n => `<button onclick="STATE.personFilter='${n}';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.personFilter===n?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">${n.split(' ')[0]}</button>`).join('')}
+      </div>`;
+    }
+
+    const filtered = STATE.personFilter === 'ALL' ? sorted : sorted.filter(t => t.Assigned_To === STATE.personFilter);
+
+    // Group by Date
+    const grouped = {};
+    filtered.forEach(t => {
+      const dt = String(t.Due_Date || '').slice(0, 10) || 'Date To Be Decided';
+      if (!grouped[dt]) grouped[dt] = [];
+      grouped[dt].push(t);
+    });
+
+    Object.keys(grouped).forEach(dt => {
+      html += `
+        <div class="mb-4">
+          <div class="sticky top-14 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-goldSoft text-gold text-xs font-extrabold border border-gold/20 mb-2">
+            <span>📅</span><span>${dt}</span>
+          </div>
+          <div class="space-y-2.5">
+            ${grouped[dt].map(t => renderCollaborativeTaskCard(t, u)).join('')}
+          </div>
+        </div>
+      `;
+    });
+
+    el.innerHTML = html;
+  }
+
+  // 3. AGREED SCHEDULE TAB (Final Agreed Items Report + Print/Share)
+  function renderAgreedScheduleTab(el) {
+    const d = STATE.data, u = d.user;
+    const agreedList = d.tasks
+      .filter(t => t.Agreement === 'Agreed')
+      .sort((a, b) => String(a.Due_Date || '9999-12-31').localeCompare(String(b.Due_Date || '9999-12-31')));
+
+    const proposedCount = d.tasks.filter(t => t.Agreement !== 'Agreed').length;
+
+    let html = `
+      <div class="bg-gradient-to-r from-crimsonSoft to-amber-50 border border-rose-200 rounded-2xl p-4 mb-3 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-crimson">Final Consensus Report</div>
+          <div class="text-lg font-extrabold text-stone-900 mt-0.5">${agreedList.length} Agreed Items</div>
+          <div class="text-xs text-stone-600">${proposedCount} still under team review/discussion</div>
+        </div>
+        <button onclick="printReport()" class="no-print px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold shadow">📄 Print / PDF</button>
+      </div>
+    `;
+
+    if (!agreedList.length) {
+      html += `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">No items marked <strong>Agreed</strong> yet. Review tasks in <strong>Projects</strong> or <strong>By Date</strong> and tap <strong>✓ Agree</strong>.</div>`;
+    } else {
+      html += `<div class="space-y-2.5">`;
+      agreedList.forEach(t => {
+        const dt = String(t.Due_Date || '').slice(0, 10) || 'TBD';
+        html += `
+          <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">📅 ${dt}</span>
+              <span class="text-[11px] font-bold text-stone-400">${t.Project_ID} • ${t.Task_ID}</span>
+            </div>
+            <div class="text-sm font-bold text-stone-900 mt-2">${t.Title}</div>
+            <div class="text-xs text-stone-500 mt-1">👤 Lead: <strong>${t.Assigned_To}</strong> ${t.External_Helper ? '• Helper: ' + t.External_Helper : ''}</div>
+            ${t.Comments ? `<div class="mt-2 text-xs bg-stone-50 border border-stone-100 rounded-xl p-2 text-stone-700">💬 ${t.Comments}</div>` : ''}
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    el.innerHTML = html;
+  }
+
+  // Reusable Collaborative Task Card (with Comments & Agreement Controls)
+  function renderCollaborativeTaskCard(t, u) {
+    const isAgreed = t.Agreement === 'Agreed';
+    const isDone = t.Status === 'Done';
+    const who = t.External_Helper ? `${t.External_Helper} (Lead: ${t.Assigned_To})` : t.Assigned_To;
+    const waText = encodeURIComponent(`Vivah 2026 (${String(t.Due_Date || '').slice(0,10) || 'TBD'}): *${t.Title}* | Agreement: ${t.Agreement || 'Proposed'} | Lead: ${who}`);
+
+    return `
+      <div class="bg-white border border-stone-200 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-stone-900 ${isDone ? 'line-through text-stone-400' : ''}">${t.Title}</div>
+            <div class="text-[11px] text-stone-500 mt-0.5">
+              <span class="font-semibold text-crimson">${t.Project_ID}</span> • 📅 ${String(t.Due_Date || '').slice(0, 10) || 'TBD'} • 👤 ${who}
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            ${agreementBadge(t.Agreement)}
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-600'}">${t.Status}</span>
+          </div>
+        </div>
+
+        ${t.Notes ? `<div class="mt-2 text-xs text-stone-600 bg-ivory px-2.5 py-1.5 rounded-lg">📌 ${t.Notes}</div>` : ''}
+
+        <!-- Team Comments Thread -->
+        <div class="mt-2.5 bg-stone-50 border border-stone-100 rounded-xl p-2.5">
+          <div class="text-[11px] font-bold text-stone-600 mb-1">💬 Team Comments & Opinions</div>
+          <div class="text-xs text-stone-700 leading-relaxed mb-2">${t.Comments ? t.Comments : '<span class="text-stone-400">No comments yet. Share opinion on date or plan.</span>'}</div>
+          <div class="flex gap-1.5">
+            <input id="cmt_${t.Task_ID}" placeholder="Write comment / opinion..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') submitComment('${t.Task_ID}')" />
+            <button onclick="submitComment('${t.Task_ID}')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold">Post</button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-2.5 pt-2 border-t border-stone-100 flex flex-wrap items-center gap-1.5">
+          <button onclick="toggleAgreement('${t.Task_ID}', '${isAgreed ? 'Proposed' : 'Agreed'}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${isAgreed ? 'bg-emerald-100 text-emerald-800' : 'bg-crimson text-white'}">
+            ${isAgreed ? '✓ Agreed' : '👍 Agree'}
+          </button>
+          ${u.Edit_Access ? `<button onclick="toggleTaskDone('${t.Task_ID}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">${isDone ? '↩ Reopen' : '✓ Done'}</button>` : ''}
+          ${u.Edit_Access ? `<button onclick="openEditTaskModal('${t.Task_ID}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">✏️ Edit</button>` : ''}
+          <a href="https://wa.me/?text=${waText}" target="_blank" class="px-2.5 py-1 rounded-lg border border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">📲 Share</a>
+        </div>
+      </div>
+    `;
+  }
+
+  // 4. INVITATIONS TAB
+  function renderInvitesTab(el) {
+    const d = STATE.data, u = d.user;
+    const delivered = d.invitations.filter(i => i.Status === 'Delivered').length;
+    const total = d.invitations.length;
+
+    let html = `
+      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm mb-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold text-crimson uppercase">Invitations Checklist</div>
+            <div class="text-lg font-extrabold text-stone-900">${delivered} / ${total} Delivered</div>
+          </div>
+          ${u.Edit_Access ? `<button onclick="openAddInviteModal()" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold">+ Add Guest</button>` : ''}
+        </div>
+      </div>
+      <div class="flex gap-1.5 overflow-x-auto pb-2 mb-2">
+        ${['ALL', 'Center', 'North', 'West', 'East', 'South', 'Outstation'].map(dir =>
+          `<button onclick="STATE.dirFilter='${dir}';render()" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${STATE.dirFilter===dir?'bg-crimson text-white':'bg-white border border-stone-200 text-stone-600'}">${dir}</button>`
+        ).join('')}
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    `;
 
     const list = STATE.dirFilter === 'ALL' ? d.invitations : d.invitations.filter(i => i.Direction === STATE.dirFilter);
     list.forEach(i => {
       const ok = i.Status === 'Delivered';
-      html += `<div class="card" style="padding:11px 13px; display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <div style="font-weight:700;">${i.Guest_Name} <span style="font-size:0.74rem; color:var(--muted);">(${i.Cards})</span></div>
-          <div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">📍 ${i.Area} • ${i.Direction}</div>
-          ${ok ? `<div style="font-size:0.72rem; color:var(--success); margin-top:2px;">✓ By ${i.Given_By} • ${String(i.Given_At).slice(0,16)}</div>` : ''}
+      html += `
+        <div class="bg-white border border-stone-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-stone-900">${i.Guest_Name} <span class="text-xs font-normal text-stone-400">(${i.Cards})</span></div>
+            <div class="text-xs text-stone-500">📍 ${i.Area} • ${i.Direction}</div>
+            ${ok ? `<div class="text-[11px] text-emerald-700 mt-0.5">✓ ${i.Given_By || ''} ${String(i.Given_At || '').slice(0, 16)}</div>` : ''}
+          </div>
+          ${u.Edit_Access ? `<button onclick="toggleInvite('${i.Invite_ID}','${ok?'Pending':'Delivered'}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${ok?'border border-stone-200 text-stone-700':'bg-crimson text-white'}">${ok?'✓ Given':'Mark Given'}</button>` : `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${ok?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${i.Status}</span>`}
         </div>
-        ${u.Edit_Access ? `<button class="btn btn-sm ${ok?'btn-outline':'btn-primary'}" onclick="toggleInv('${i.Invite_ID}','${ok?'Pending':'Delivered'}')">${ok?'✓ Given':'Mark Given'}</button>` : `<span class="badge ${ok?'b-done':'b-pending'}">${i.Status}</span>`}
-      </div>`;
+      `;
     });
+
+    html += `</div>`;
     el.innerHTML = html;
   }
 
-  function renderAI(el) {
+  // 5. AI HELPER TAB
+  function renderAiTab(el) {
     const u = STATE.data.user;
-    if (u.AI_Limit <= 0 && u.Role !== 'Admin') { el.innerHTML = `<div class="card" style="text-align:center;">🔒 AI Assistant disabled for this role.</div>`; return; }
-    el.innerHTML = `<div class="card" style="padding:11px 14px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg, #FFF1F2, #FFFBEB);">
-      <strong style="color:var(--primary);">✨ Smart Wedding AI</strong><span class="badge b-pending">Limit: ${u.AI_Limit}/day</span>
-    </div>
-    <div class="chat-box">
-      <div class="msg ai">Namaste ${u.Name.split(' ')[0]}! Ask me about pending payments, tasks, or invitations.</div>
-      ${STATE.chat.map(m => {
-        if (m.loading) return `<div class="msg ai" style="flex-direction:row;align-items:center;"><span class="spinner-dark-sm"></span> <span>Checking Google Sheet...</span></div>`;
-        return `<div class="msg ${m.role}">${m.text.replace(/
-/g,'<br/>')}${m.edit?`<div style="margin-top:6px;"><button class="btn btn-primary btn-sm" onclick="jumpEdit('${m.edit.type}','${m.edit.id}')">✏️ Edit ${m.edit.id}</button></div>`:''}</div>`;
-      }).join('')}
-    </div>
-    <div style="display:flex; gap:6px;">
-      <button class="icon-btn" onclick="voiceAsk()">🎤</button>
-      <input id="aiQ" placeholder="Ask in Hindi or English..." style="margin:0;" onkeydown="if(event.key==='Enter') askAI()" />
-      <button class="btn btn-primary" onclick="askAI()">Send</button>
-    </div>`;
+    if (u.AI_Limit <= 0 && u.Role !== 'Admin') {
+      el.innerHTML = `<div class="bg-white border border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">🔒 AI Assistant disabled for this account.</div>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="bg-white border border-stone-200 rounded-2xl p-3.5 mb-3 flex items-center justify-between">
+        <span class="text-sm font-extrabold text-crimson">✨ AI Helper</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-goldSoft text-gold">Limit: ${u.AI_Limit}/day</span>
+      </div>
+      <div class="space-y-2.5 max-h-[55vh] overflow-y-auto mb-3">
+        <div class="bg-white border border-stone-200 rounded-2xl p-3 text-xs text-stone-700 max-w-[88%]">
+          Namaste ${u.Name.split(' ')[0]}! Ask about dates, agreed tasks, comments, or invitations.
+        </div>
+        ${STATE.chat.map(m => {
+          if (m.loading) return `<div class="bg-white border border-stone-200 rounded-2xl p-3 text-xs text-stone-500 inline-flex items-center gap-2"><span class="spinner-sm"></span><span>Checking sheet...</span></div>`;
+          const cls = m.role === 'user' ? 'bg-crimson text-white ml-auto' : 'bg-white border border-stone-200 text-stone-800';
+          return `<div class="${cls} rounded-2xl p-3 text-xs leading-relaxed max-w-[88%]">${m.text.replace(/
+/g, '<br/>')}</div>`;
+        }).join('')}
+      </div>
+      <div class="flex gap-2">
+        <input id="aiQ" placeholder="Ask a question..." class="flex-1 px-3 py-2.5 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-crimson" onkeydown="if(event.key==='Enter') askAI()" />
+        <button onclick="askAI()" class="px-4 py-2.5 rounded-xl bg-crimson text-white text-xs font-bold">Send</button>
+      </div>
+    `;
   }
 
-  function renderMoney(el) {
+  // 6. MONEY LEDGER TAB
+  function renderFinanceTab(el) {
     const list = STATE.data.money || [];
-    el.innerHTML = `<div class="section-head"><h3>Money Ledger (${list.length})</h3><button class="btn btn-primary btn-sm" onclick="openMoneyModal('PRJ-01')">+ Add</button></div>
-    ${list.map(m => `<div class="card">
-      <div style="display:flex; justify-content:space-between; font-weight:700;"><span>${m.Vendor}</span><span style="color:var(--success)">${inr(m.Amount)}</span></div>
-      <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">${m.Project_ID} • ${m.Type} (${m.Mode}) • ${String(m.Date).slice(0,10)} • By ${m.Paid_By}</div>
-      ${m.Receipt_URL ? `<a href="${m.Receipt_URL}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:7px; text-decoration:none;">🧾 View Receipt</a>` : ''}
-    </div>`).join('')}`;
+    el.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold text-stone-900">Money Ledger (${list.length})</h2>
+        <button onclick="openMoneyModal('PRJ-01')" class="px-3.5 py-2 rounded-xl bg-crimson text-white text-xs font-bold">+ Entry</button>
+      </div>
+      <div class="space-y-2.5">
+        ${list.map(m => `
+          <div class="bg-white border border-stone-200 rounded-2xl p-3.5 shadow-sm">
+            <div class="flex items-center justify-between font-bold text-sm">
+              <span>${m.Vendor}</span>
+              <span class="text-emerald-700">${inr(m.Amount)}</span>
+            </div>
+            <div class="text-xs text-stone-500 mt-1">${m.Project_ID} • ${m.Type} (${m.Mode}) • ${String(m.Date || '').slice(0, 10)} • ${m.Paid_By}</div>
+            ${m.Receipt_URL ? `<a href="${m.Receipt_URL}" target="_blank" class="mt-2 inline-block px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-crimson">🧾 View Receipt</a>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
   }
 
-  function renderLogs(el) {
-    el.innerHTML = `<div class="section-head"><h3>Activity History</h3></div>` +
-      (STATE.data.logs || []).map(l => `<div class="card" style="padding:11px 13px;"><div style="font-size:0.74rem; color:var(--muted);"><strong>${l.User}</strong> • ${String(l.Timestamp).slice(0,16)}</div><div style="font-size:0.84rem; margin-top:3px;">[${l.Category}] ${l.Details}</div></div>`).join('');
+  // 7. USERS & ACCESS TAB
+  function renderUsersTab(el) {
+    const users = STATE.data.users || [];
+    el.innerHTML = `
+      <div class="mb-3"><h2 class="text-lg font-extrabold text-stone-900">Users & Access</h2></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${users.map(u => `
+          <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-stone-900 truncate">${u.Name}</div>
+                <div class="text-xs text-stone-500 truncate">${u.Email}</div>
+              </div>
+              <select id="st_${u.Email}" class="px-2 py-1 text-xs border border-stone-200 rounded-lg bg-ivory">
+                <option ${u.Status==='Approved'?'selected':''}>Approved</option>
+                <option ${u.Status==='Pending'?'selected':''}>Pending</option>
+                <option ${u.Status==='Blocked'?'selected':''}>Blocked</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-4 my-3 text-xs text-stone-700">
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="fa_${u.Email}" ${u.Finance_Access?'checked':''}/> Finance</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="ea_${u.Email}" ${u.Edit_Access?'checked':''}/> Edit</label>
+            </div>
+            <button onclick="saveUser('${u.Email}')" class="px-3 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold">Save Access</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
   }
 
-  function renderUsers(el) {
-    el.innerHTML = `<div class="section-head"><h3>Users & Access Control</h3></div>` +
-      (STATE.data.users || []).map(u => `<div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div><strong>${u.Name}</strong><div style="font-size:0.74rem; color:var(--muted);">${u.Email}</div></div>
-          <select id="st_${u.Email}" style="width:auto; margin:0; padding:4px 8px;">
-            <option ${u.Status==='Approved'?'selected':''}>Approved</option>
-            <option ${u.Status==='Pending'?'selected':''}>Pending</option>
-            <option ${u.Status==='Blocked'?'selected':''}>Blocked</option>
-          </select>
-        </div>
-        <div style="display:flex; gap:14px; margin:10px 0; font-size:0.82rem;">
-          <label><input type="checkbox" style="width:auto;margin:0;" id="fa_${u.Email}" ${u.Finance_Access?'checked':''}/> Finance Access</label>
-          <label><input type="checkbox" style="width:auto;margin:0;" id="ea_${u.Email}" ${u.Edit_Access?'checked':''}/> Edit Access</label>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="saveUser('${u.Email}')">Save Access</button>
-      </div>`).join('');
+  // 8. LOGS TAB
+  function renderLogsTab(el) {
+    const logs = STATE.data.logs || [];
+    el.innerHTML = `
+      <div class="mb-3"><h2 class="text-lg font-extrabold text-stone-900">Activity Logs</h2></div>
+      <div class="space-y-2">
+        ${logs.map(l => `
+          <div class="bg-white border border-stone-200 rounded-2xl p-3 text-xs">
+            <div class="flex justify-between text-stone-400"><strong>${l.User}</strong><span>${String(l.Timestamp || '').slice(0, 16)}</span></div>
+            <div class="text-stone-800 mt-1">[${l.Category}] ${l.Details}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
   }
 
-  // Actions
-  function toggleTask(id) {
-    const t = STATE.data.tasks.find(x => x.Task_ID === id);
-    const st = t.Status === 'Done' ? 'Pending' : 'Done';
-    sendOrQueue({ action: 'saveTask', task: { Task_ID: id, Status: st } }, () => t.Status = st, false);
+  // MUTATIONS & MODALS
+  function submitComment(taskId) {
+    const inp = document.getElementById('cmt_' + taskId);
+    const text = (inp.value || '').trim();
+    if (!text) return;
+    const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
+    const first = (STATE.data.user.Name || 'Member').split(' ')[0];
+    sendOrQueue(
+      { action: 'addTaskComment', taskId, commentText: text },
+      () => { t.Comments = t.Comments ? `${t.Comments} | [${first}]: ${text}` : `[${first}]: ${text}`; },
+      false
+    );
   }
-  function savePrjNotes(pid) {
+
+  function toggleAgreement(taskId, agreement) {
+    const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
+    sendOrQueue(
+      { action: 'toggleTaskAgreement', taskId, agreement },
+      () => { t.Agreement = agreement; },
+      false
+    );
+  }
+
+  function toggleTaskDone(taskId) {
+    const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
+    const next = t.Status === 'Done' ? 'Pending' : 'Done';
+    sendOrQueue({ action: 'saveTask', task: { Task_ID: taskId, Status: next } }, () => { t.Status = next; }, false);
+  }
+
+  function savePrjNotes(projectId) {
     const notes = document.getElementById('notesBox').value;
-    const p = STATE.data.projects.find(x => x.Project_ID === pid);
-    sendOrQueue({ action: 'saveProjectNotes', projectId: pid, notes }, () => { p.Notes = notes; }, true);
+    const p = STATE.data.projects.find(x => x.Project_ID === projectId);
+    sendOrQueue({ action: 'saveProjectNotes', projectId, notes }, () => { p.Notes = notes; }, true);
   }
-  function toggleInv(id, status) {
-    const i = STATE.data.invitations.find(x => x.Invite_ID === id);
-    sendOrQueue({ action: 'toggleInvite', inviteId: id, status }, () => { i.Status = status; i.Given_By = STATE.data.user.Name; }, false);
+
+  function toggleInvite(inviteId, status) {
+    const inv = STATE.data.invitations.find(x => x.Invite_ID === inviteId);
+    sendOrQueue({ action: 'toggleInvite', inviteId, status }, () => { inv.Status = status; inv.Given_By = STATE.data.user.Name; }, false);
   }
-  function openTaskModal(pid = 'PRJ-01') {
-    showModal(`<h3 style="margin-bottom:12px;">New Task</h3>
-      <select id="tPrj">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
-      <input id="tTitle" placeholder="Task title" />
-      <select id="tWho">${STATE.data.users.map(u => `<option value="${u.Name}">${u.Name}</option>`).join('')}</select>
-      <input id="tExt" placeholder="External helper name (optional)" />
-      <input id="tDue" type="date" />
-      <textarea id="tNote" placeholder="Notes..."></textarea>
-      <button class="btn btn-primary" style="width:100%;" onclick="submitTask()">Save Task</button>`);
+
+  function openTaskModal(defaultPrj = 'PRJ-01') {
+    showModal(`
+      <h3 class="text-base font-extrabold text-crimson mb-3">Add Task / Date Item</h3>
+      <select id="mPrj" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===defaultPrj?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
+      <input id="mTitle" placeholder="Task / event title" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <select id="mWho" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.users.map(u => `<option value="${u.Name}">${u.Name}</option>`).join('')}</select>
+      <input id="mExt" placeholder="External helper name (optional)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="mDate" type="date" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <textarea id="mNotes" rows="2" placeholder="Notes..." class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3"></textarea>
+      <button onclick="submitTask()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save Item</button>
+    `);
   }
+
   function submitTask() {
-    const task = { Project_ID: document.getElementById('tPrj').value, Title: document.getElementById('tTitle').value.trim(), Assigned_To: document.getElementById('tWho').value, External_Helper: document.getElementById('tExt').value.trim(), Due_Date: document.getElementById('tDue').value, Notes: document.getElementById('tNote').value.trim() };
+    const task = {
+      Project_ID: document.getElementById('mPrj').value,
+      Title: document.getElementById('mTitle').value.trim(),
+      Assigned_To: document.getElementById('mWho').value,
+      External_Helper: document.getElementById('mExt').value.trim(),
+      Due_Date: document.getElementById('mDate').value,
+      Notes: document.getElementById('mNotes').value.trim(),
+      Agreement: 'Proposed'
+    };
     if (!task.Title) return;
     closeModal();
-    sendOrQueue({ action: 'saveTask', task }, () => STATE.data.tasks.unshift({ ...task, Task_ID: 'NEW', Status: 'Pending' }), true);
+    sendOrQueue({ action: 'saveTask', task }, () => STATE.data.tasks.unshift({ ...task, Task_ID: 'NEW', Status: 'Pending', Comments: '' }), true);
   }
-  function openEditTask(id) {
-    const t = STATE.data.tasks.find(x => x.Task_ID === id);
-    showModal(`<h3 style="margin-bottom:12px;">Edit ${id}</h3>
-      <input id="eT" value="${t.Title}" />
-      <select id="eS"><option ${t.Status==='Pending'?'selected':''}>Pending</option><option ${t.Status==='In Progress'?'selected':''}>In Progress</option><option ${t.Status==='Done'?'selected':''}>Done</option><option ${t.Status==='Cancelled'?'selected':''}>Cancelled</option></select>
-      <textarea id="eN">${t.Notes||''}</textarea>
-      <button class="btn btn-primary" style="width:100%;" onclick="submitEditTask('${id}')">Update</button>`);
+
+  function openEditTaskModal(taskId) {
+    const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
+    showModal(`
+      <h3 class="text-base font-extrabold text-crimson mb-3">Edit ${taskId}</h3>
+      <input id="eT" value="${t.Title}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="eD" type="date" value="${String(t.Due_Date || '').slice(0, 10)}" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <select id="eA" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">
+        <option ${t.Agreement==='Draft'?'selected':''}>Draft</option>
+        <option ${t.Agreement==='Proposed'?'selected':''}>Proposed</option>
+        <option ${t.Agreement==='Agreed'?'selected':''}>Agreed</option>
+        <option ${t.Agreement==='Needs_Change'?'selected':''}>Needs_Change</option>
+      </select>
+      <select id="eS" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">
+        <option ${t.Status==='Pending'?'selected':''}>Pending</option>
+        <option ${t.Status==='In Progress'?'selected':''}>In Progress</option>
+        <option ${t.Status==='Done'?'selected':''}>Done</option>
+        <option ${t.Status==='Cancelled'?'selected':''}>Cancelled</option>
+      </select>
+      <textarea id="eN" rows="2" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3">${t.Notes || ''}</textarea>
+      <button onclick="submitEditTask('${taskId}')" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Update</button>
+    `);
   }
-  function submitEditTask(id) {
-    const t = STATE.data.tasks.find(x => x.Task_ID === id);
-    const task = { Task_ID: id, Title: document.getElementById('eT').value, Status: document.getElementById('eS').value, Notes: document.getElementById('eN').value };
+
+  function submitEditTask(taskId) {
+    const t = STATE.data.tasks.find(x => x.Task_ID === taskId);
+    const task = {
+      Task_ID: taskId,
+      Title: document.getElementById('eT').value.trim(),
+      Due_Date: document.getElementById('eD').value,
+      Agreement: document.getElementById('eA').value,
+      Status: document.getElementById('eS').value,
+      Notes: document.getElementById('eN').value.trim()
+    };
     closeModal();
     sendOrQueue({ action: 'saveTask', task }, () => Object.assign(t, task), true);
   }
-  function openMoneyModal(pid) {
-    showModal(`<h3 style="margin-bottom:12px;">Record Money Entry</h3>
-      <select id="mPrj">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
-      <select id="mType"><option value="Paid">Payment Given (Paid)</option><option value="Deal">Deal Finalized</option></select>
-      <input id="mVen" placeholder="Vendor Name" />
-      <input id="mAmt" type="number" placeholder="Amount (₹)" />
-      <select id="mMod"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select>
-      <label style="font-size:0.76rem; font-weight:700; display:block; margin-bottom:4px;">Receipt Photo (Auto-saves to Drive)</label>
-      <input id="mFile" type="file" accept="image/*,application/pdf" />
-      <button class="btn btn-primary" style="width:100%;" onclick="submitMoney()">Save Entry</button>`);
+
+  function openNewProjectModal() {
+    showModal(`
+      <h3 class="text-base font-extrabold text-crimson mb-3">New Project</h3>
+      <input id="pN" placeholder="Project Name" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="pD" type="date" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="pB" type="number" placeholder="Budget (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="pDl" type="number" placeholder="Finalized Deal (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3" />
+      <button onclick="submitNewProject()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Create Project</button>
+    `);
   }
+
+  function submitNewProject() {
+    const project = {
+      Project_Name: document.getElementById('pN').value.trim(),
+      Deadline: document.getElementById('pD').value,
+      Budget: Number(document.getElementById('pB').value || 0),
+      Deal: Number(document.getElementById('pDl').value || 0)
+    };
+    if (!project.Project_Name) return;
+    closeModal();
+    sendOrQueue({ action: 'createProject', project }, null, true);
+  }
+
+  function openMoneyModal(pid) {
+    showModal(`
+      <h3 class="text-base font-extrabold text-crimson mb-3">Record Payment / Deal</h3>
+      <select id="mPrj" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5">${STATE.data.projects.map(p => `<option value="${p.Project_ID}" ${p.Project_ID===pid?'selected':''}>${p.Project_Name}</option>`).join('')}</select>
+      <select id="mType" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option value="Paid">Payment Given (Paid)</option><option value="Deal">Deal Finalized</option></select>
+      <input id="mVen" placeholder="Vendor Name" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="mAmt" type="number" placeholder="Amount (₹)" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <select id="mMod" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select>
+      <input id="mFile" type="file" accept="image/*,application/pdf" class="w-full text-xs mb-3" />
+      <button onclick="submitMoney()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save Entry</button>
+    `);
+  }
+
   function submitMoney() {
     const f = document.getElementById('mFile').files[0];
-    const entry = { Project_ID: document.getElementById('mPrj').value, Type: document.getElementById('mType').value, Vendor: document.getElementById('mVen').value.trim(), Amount: Number(document.getElementById('mAmt').value || 0), Mode: document.getElementById('mMod').value };
+    const entry = {
+      Project_ID: document.getElementById('mPrj').value,
+      Type: document.getElementById('mType').value,
+      Vendor: document.getElementById('mVen').value.trim(),
+      Amount: Number(document.getElementById('mAmt').value || 0),
+      Mode: document.getElementById('mMod').value
+    };
     if (!entry.Vendor || !entry.Amount) return;
     if (f) {
-      setGlobalLoading(true, 'Uploading receipt to Drive...');
+      setGlobalLoading(true, 'Uploading receipt...');
       const r = new FileReader();
       r.onload = e => { entry.receiptBase64 = e.target.result; entry.receiptMimeType = f.type; closeModal(); sendOrQueue({ action: 'saveMoney', entry }, null, true); };
       r.readAsDataURL(f);
     } else { closeModal(); sendOrQueue({ action: 'saveMoney', entry }, null, true); }
   }
-  function openInviteModal() {
-    showModal(`<h3 style="margin-bottom:12px;">Add Guest</h3>
-      <input id="iN" placeholder="Guest Name" /><input id="iA" placeholder="Village / City" />
-      <select id="iD"><option>Center</option><option>North</option><option>West</option><option>East</option><option>South</option><option>Outstation</option></select>
-      <input id="iC" type="number" value="1" />
-      <button class="btn btn-primary" style="width:100%;" onclick="submitInv()">Add</button>`);
+
+  function openAddInviteModal() {
+    showModal(`
+      <h3 class="text-base font-extrabold text-crimson mb-3">Add Guest</h3>
+      <input id="iN" placeholder="Guest Name" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <input id="iA" placeholder="Village / City" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5" />
+      <select id="iD" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-2.5"><option>Center</option><option>North</option><option>West</option><option>East</option><option>South</option><option>Outstation</option></select>
+      <input id="iC" type="number" value="1" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3" />
+      <button onclick="submitInvite()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Add Guest</button>
+    `);
   }
-  function submitInv() {
-    const invite = { Guest_Name: document.getElementById('iN').value.trim(), Area: document.getElementById('iA').value.trim(), Direction: document.getElementById('iD').value, Cards: Number(document.getElementById('iC').value || 1) };
+
+  function submitInvite() {
+    const invite = {
+      Guest_Name: document.getElementById('iN').value.trim(),
+      Area: document.getElementById('iA').value.trim(),
+      Direction: document.getElementById('iD').value,
+      Cards: Number(document.getElementById('iC').value || 1)
+    };
     if (!invite.Guest_Name) return;
     closeModal();
     sendOrQueue({ action: 'addInvite', invite }, () => STATE.data.invitations.push({ ...invite, Invite_ID: 'NEW', Status: 'Pending' }), true);
   }
-  function openNewProject() {
-    showModal(`<h3 style="margin-bottom:12px;">New Project</h3>
-      <input id="pN" placeholder="Project Name" /><input id="pD" type="date" /><input id="pB" type="number" placeholder="Budget (₹)" /><input id="pDl" type="number" placeholder="Finalized Deal (₹)" />
-      <button class="btn btn-primary" style="width:100%;" onclick="submitPrj()">Create</button>`);
-  }
-  function submitPrj() {
-    const project = { Project_Name: document.getElementById('pN').value.trim(), Deadline: document.getElementById('pD').value, Budget: Number(document.getElementById('pB').value || 0), Deal: Number(document.getElementById('pDl').value || 0) };
-    if (!project.Project_Name) return;
-    closeModal();
-    sendOrQueue({ action: 'createProject', project }, null, true);
-  }
+
   function saveUser(email) {
-    const target = { Email: email, Status: document.getElementById('st_' + email).value, Finance_Access: document.getElementById('fa_' + email).checked, Edit_Access: document.getElementById('ea_' + email).checked };
+    const target = {
+      Email: email,
+      Status: document.getElementById('st_' + email).value,
+      Finance_Access: document.getElementById('fa_' + email).checked,
+      Edit_Access: document.getElementById('ea_' + email).checked
+    };
     sendOrQueue({ action: 'updateUser', target }, null, true);
   }
+
   function openPinSetup() {
     closeAllMenus();
-    showModal(`<h3 style="margin-bottom:12px;">Set 4-Digit PIN</h3><input id="pBox" maxlength="4" inputmode="numeric" placeholder="4 digits" /><button class="btn btn-primary" style="width:100%;" onclick="savePin()">Save PIN</button>`);
+    showModal(`
+      <h3 class="text-base font-extrabold text-crimson mb-3">Set 4-Digit PIN</h3>
+      <input id="pBox" maxlength="4" inputmode="numeric" placeholder="4 digits" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl mb-3" />
+      <button onclick="savePin()" class="w-full py-2.5 rounded-xl bg-crimson text-white text-sm font-bold">Save PIN</button>
+    `);
   }
+
   function savePin() {
     const pin = document.getElementById('pBox').value.trim();
     closeModal();
     sendOrQueue({ action: 'updatePin', pin }, () => { STATE.data.user.PIN = pin; }, true);
   }
-  function voiceAsk() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return alert('Voice not supported');
-    const r = new SR(); r.lang = 'hi-IN'; r.onresult = e => { document.getElementById('aiQ').value = e.results[0][0].transcript; askAI(); }; r.start();
-  }
+
   async function askAI() {
-    const inp = document.getElementById('aiQ'); const q = inp.value.trim(); if (!q) return; inp.value = '';
-    STATE.chat.push({ role: 'user', text: q }, { role: 'ai', loading: true }); render();
+    const inp = document.getElementById('aiQ');
+    const q = inp.value.trim();
+    if (!q) return;
+    inp.value = '';
+    STATE.chat.push({ role: 'user', text: q }, { role: 'ai', loading: true });
+    render();
     const res = await api({ action: 'askAI', question: q });
     STATE.chat.pop();
-    if (res.status === 'ok') { STATE.data.user.AI_Limit = res.result.remaining; STATE.chat.push({ role: 'ai', text: res.result.answer, edit: res.result.editTarget }); }
-    else STATE.chat.push({ role: 'ai', text: '⚠️ ' + res.message });
+    if (res.status === 'ok') {
+      STATE.data.user.AI_Limit = res.result.remaining;
+      STATE.chat.push({ role: 'ai', text: res.result.answer });
+    } else {
+      STATE.chat.push({ role: 'ai', text: '⚠️ ' + res.message });
+    }
     render();
   }
-  function jumpEdit(type, id) { if (type === 'task') openEditTask(id); else { STATE.projectId = id; render(); } }
+
   function printReport() { closeAllMenus(); window.print(); }
   async function backupNow() {
     closeAllMenus();
@@ -1105,6 +1170,7 @@
     setGlobalLoading(false);
     alert(r.status === 'ok' ? 'Backup saved: ' + r.result.name : r.message);
   }
+
   function showModal(h) { document.getElementById('modalContent').innerHTML = h; document.getElementById('modal').classList.remove('hidden'); }
   function closeModal() { document.getElementById('modal').classList.add('hidden'); }
 </script>
