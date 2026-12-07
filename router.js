@@ -2,6 +2,7 @@ const ROUTE_MAP = {
   '/projects': 'projects',
   '/by-date': 'timeline',
   '/agreed': 'agreed',
+  '/group-chat': 'group',
   '/invites': 'invites',
   '/ai': 'ai',
   '/finance': 'finance',
@@ -14,6 +15,7 @@ const NAV_TO_ROUTE = {
   projects: '/projects',
   timeline: '/by-date',
   agreed: '/agreed',
+  group: '/group-chat',
   invites: '/invites',
   ai: '/ai',
   finance: '/finance',
@@ -21,19 +23,6 @@ const NAV_TO_ROUTE = {
   logs: '/logs',
   planning: '/planning'
 };
-
-function getPlanningEmails() {
-  try {
-    return JSON.parse(localStorage.getItem(PLANNING_ACCESS_KEY) || '[]').map(e => String(e).toLowerCase());
-  } catch (e) {
-    return [];
-  }
-}
-
-function hasPlanningOnlyAccess(u) {
-  if (!u || String(u.Role || '').toLowerCase() === 'admin') return false;
-  return getPlanningEmails().includes(String(u.Email || '').toLowerCase());
-}
 
 function syncRouteFromLocation() {
   const path = window.location.pathname.toLowerCase();
